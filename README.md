@@ -2,6 +2,7 @@
 
 Audioguide für zwei Bustouren durch London, gebaut als statische Seite, die nach einmaligem Speichern ohne Internet läuft.
 
+- Die App läuft unter https://herrohlsen.github.io/bus-d71wtdt3x5/ (GitHub Pages aus dem Ordner `docs/` auf `main`).
 - Entwurf und Bauplan liegen außerhalb des Repositorys im Ordner `London-Busguide` (`entwurf_busguide.html`, `bauplan_busguide.md`).
 - `app/` enthält die Oberfläche, `inhalt/` die Texte und Touren, `docs/` die gebaute Seite für GitHub Pages.
 
