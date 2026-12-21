@@ -13,9 +13,21 @@ const state = {
   meta: { version: '', mediaBytes: 0 },
   list: [],      // place ids of the list on screen, in order
   open: null,    // place id whose text is unfolded
+  current: null, // place id loaded in the player
+  heard: new Set(),
 };
 
+const HEARD_SHARE = 0.8; // a place counts as heard once this share of its clip has played
+const SEEK_STEPS = 1000;
+
 const view = document.getElementById('view');
+const audio = document.getElementById('audio');
+const player = document.getElementById('player');
+const nowLabel = document.getElementById('now');
+const seek = document.getElementById('seek');
+const timeLabel = document.getElementById('time');
+const playButton = document.getElementById('play');
+let scrubbing = false;
 
 function el(tag, attrs, ...children) {
   const node = document.createElement(tag);
@@ -88,17 +100,125 @@ function placeRow(place, side) {
       el('span', { class: 'title', text: place.title }),
       side && el('span', { class: 'side', text: SIDE_LABELS[side] })),
     el('span', { class: 'info' },
-      el('span', { class: 'state' }),
+      el('span', { class: 'state', text: state.heard.has(place.id) ? 'gehört' : '' }),
       el('span', { class: 'dur', text: place.audio ? clock(place.seconds) : 'Aufnahme folgt' })));
-  return el('li', { 'data-place': place.id, class: place.audio ? '' : 'pending' }, head, detail);
+  const classes = [!place.audio && 'pending', state.current === place.id && 'current', state.heard.has(place.id) && 'heard'];
+  return el('li', { 'data-place': place.id, class: classes.filter(Boolean).join(' ') }, head, detail);
 }
 
+// Unfolds the text of a place and, if it has a recording, plays it.
 function tapPlace(id) {
   state.open = id;
   for (const row of view.querySelectorAll('#stops > li[data-place]')) {
     const isOpen = row.dataset.place === id;
     row.querySelector('.detail').hidden = !isOpen;
     row.querySelector('.rowhead').setAttribute('aria-expanded', String(isOpen));
+  }
+  select(id, true);
+}
+
+// Syncs the "current" and "heard" marks of the rows on screen with the state.
+function markRows() {
+  for (const row of view.querySelectorAll('#stops > li[data-place]')) {
+    const id = row.dataset.place;
+    row.classList.toggle('current', id === state.current);
+    row.classList.toggle('heard', state.heard.has(id));
+    row.querySelector('.state').textContent = state.heard.has(id) ? 'gehört' : '';
+  }
+}
+
+function clipLength() {
+  if (isFinite(audio.duration) && audio.duration > 0) return audio.duration;
+  const place = state.byId[state.current];
+  return place && place.seconds ? place.seconds : 0;
+}
+
+function showTime() {
+  const length = clipLength();
+  timeLabel.textContent = clock(audio.currentTime) + ' / ' + clock(length);
+  if (!scrubbing) seek.value = length ? Math.round(audio.currentTime / length * SEEK_STEPS) : 0;
+}
+
+function announce(place) {
+  if (!('mediaSession' in navigator) || typeof MediaMetadata === 'undefined') return;
+  const artwork = [];
+  if (place.image) artwork.push({ src: new URL(place.image, location.href).href, type: 'image/jpeg' });
+  if (place.thumb) artwork.push({ src: new URL(place.thumb, location.href).href, sizes: '192x192', type: 'image/jpeg' });
+  navigator.mediaSession.metadata = new MediaMetadata({ title: place.title, artist: 'London-Busguide', artwork });
+}
+
+// Loads a place into the player. Places without a recording are ignored.
+function select(placeId, autoplay) {
+  const place = state.byId[placeId];
+  if (!place || !place.audio) return;
+  if (state.current !== placeId) {
+    state.current = placeId;
+    audio.src = place.audio;
+    nowLabel.textContent = place.title;
+    player.hidden = false;
+    document.body.classList.add('has-player');
+    showTime();
+    markRows();
+    announce(place);
+  }
+  if (autoplay) audio.play().catch(() => { /* interrupted by the next tap or blocked: the button shows it */ });
+}
+
+// The next place with a recording in the list on screen. At the end of the list nothing happens.
+function nextPlace() {
+  const next = state.list.slice(state.list.indexOf(state.current) + 1).find(id => state.byId[id].audio);
+  if (!next) return;
+  tapPlace(next);
+  const row = view.querySelector(`#stops > li[data-place="${next}"]`);
+  if (row) row.scrollIntoView({ block: 'nearest' });
+}
+
+function markHeard(placeId) {
+  if (!placeId || state.heard.has(placeId)) return;
+  state.heard.add(placeId);
+  keep('heard', JSON.stringify([...state.heard]));
+  markRows();
+}
+
+function back10() {
+  audio.currentTime = Math.max(0, audio.currentTime - 10);
+}
+
+function setupPlayer() {
+  try {
+    const saved = JSON.parse(store('heard', '[]'));
+    if (Array.isArray(saved)) state.heard = new Set(saved);
+  } catch (e) { /* unreadable list: start empty */ }
+
+  // The button only ever mirrors what the audio element reports, so a pause from outside
+  // (phone call, headphones pulled, lock screen) shows up as well.
+  audio.addEventListener('play', () => { playButton.textContent = 'Pause'; });
+  audio.addEventListener('pause', () => { playButton.textContent = 'Abspielen'; });
+  audio.addEventListener('ended', () => { playButton.textContent = 'Abspielen'; });
+  for (const type of ['timeupdate', 'seeked', 'loadedmetadata', 'durationchange']) audio.addEventListener(type, showTime);
+  audio.addEventListener('timeupdate', () => {
+    const length = clipLength();
+    if (length && audio.currentTime / length >= HEARD_SHARE) markHeard(state.current);
+  });
+
+  playButton.addEventListener('click', () => {
+    if (audio.paused) audio.play().catch(() => {});
+    else audio.pause();
+  });
+  document.getElementById('back10').addEventListener('click', back10);
+  document.getElementById('next').addEventListener('click', nextPlace);
+  seek.addEventListener('pointerdown', () => { scrubbing = true; });
+  for (const type of ['pointerup', 'pointercancel', 'change']) seek.addEventListener(type, () => { scrubbing = false; });
+  seek.addEventListener('input', () => {
+    const length = clipLength();
+    if (length) audio.currentTime = Number(seek.value) / SEEK_STEPS * length;
+  });
+
+  if ('mediaSession' in navigator) {
+    const actions = { play: () => audio.play().catch(() => {}), pause: () => audio.pause(), seekbackward: back10, nexttrack: nextPlace };
+    for (const [action, handler] of Object.entries(actions)) {
+      try { navigator.mediaSession.setActionHandler(action, handler); } catch (e) { /* action unknown to this browser */ }
+    }
   }
 }
 
@@ -188,6 +308,7 @@ async function init() {
   state.byId = Object.fromEntries(places.map(place => [place.id, place]));
   state.tours = tours;
   state.meta = meta;
+  setupPlayer();
   window.addEventListener('hashchange', route);
   route();
 }
