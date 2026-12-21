@@ -104,3 +104,12 @@ test('Texte sind in den eingebetteten Schriften gesetzt', async ({ page }) => {
   await expect.poll(() => page.evaluate(() => document.fonts.check('700 20px "Barlow Condensed"'))).toBe(true);
   expect(await page.evaluate(() => getComputedStyle(document.querySelector('.title')).fontFamily)).toContain('Barlow Condensed');
 });
+
+test('Beim Richtungswechsel bleibt der Einstieg oben', async ({ page }) => {
+  await page.goto('/#/tour/zwei');
+  await expect(page.locator('#stops > li[data-place] .title')).toHaveText(['Ort B', 'Ort C']); // b is the intro
+  await page.click('#turn');
+  await expect(page.locator('#tourhead')).toContainText('Ziel bis Start');
+  await expect(page.locator('#stops > li[data-place] .title')).toHaveText(['Ort B', 'Ort C']);
+  await expect(page.locator('li[data-place="c"] .side')).toHaveText('rechts schauen');
+});

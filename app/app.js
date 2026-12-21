@@ -73,10 +73,14 @@ function direction(tourId) {
 }
 
 // The items of a tour in travel order. On the way back the list is reversed, left and right swap,
-// and notes use their return wording.
+// and notes use their return wording. The welcome clip at the top stays where it is.
 function orderedItems(tour, dir) {
   if (dir !== 'rueck') return tour.items.map(item => ({ ...item }));
-  return tour.items.slice().reverse().map(item => ('place' in item
+  const isIntro = item => 'place' in item && state.byId[item.place].intro;
+  const firstStop = tour.items.findIndex(item => !isIntro(item));
+  const welcome = tour.items.slice(0, firstStop < 0 ? tour.items.length : firstStop);
+  const stops = tour.items.slice(welcome.length).reverse();
+  return [...welcome, ...stops].map(item => ('place' in item
     ? { place: item.place, side: FLIP[item.side] || item.side }
     : { note: item.noteBack || item.note }));
 }
