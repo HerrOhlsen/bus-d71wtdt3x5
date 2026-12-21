@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101112">
+<meta name="robots" content="noindex,nofollow">
+<title>London-Busguide</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main id="view"></main>
+<footer id="player" hidden>
+<div class="inner">
+<div id="now"></div>
+<div class="scrub">
+<input id="seek" type="range" min="0" max="1000" step="1" value="0" aria-label="Stelle in der Aufnahme">
+<span id="time">0:00 / 0:00</span>
+</div>
+<div class="ctl">
+<button id="back10" type="button">10 s zurück</button>
+<button id="play" type="button">Abspielen</button>
+<button id="next" type="button">Nächster Ort</button>
+</div>
+</div>
+</footer>
+<audio id="audio" preload="none"></audio>
+<script src="app.js"></script>
+</body>
+</html>
