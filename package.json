@@ -1,0 +1,13 @@
+{
+  "name": "london-busguide",
+  "private": true,
+  "scripts": {
+    "test": "python3 -m unittest discover -s tools -p 'test_*.py' && playwright test -c tests/playwright.config.js"
+  },
+  "devDependencies": {
+    "@fontsource/barlow": "^5.0.0",
+    "@fontsource/barlow-condensed": "^5.0.0",
+    "@playwright/test": "1.66.0",
+    "playwright": "1.66.0"
+  }
+}

@@ -1,0 +1,58 @@
+[
+ {
+  "id": "a",
+  "title": "Ort A",
+  "voice": "Kore",
+  "intro": false,
+  "lat": 51.505,
+  "lon": -0.119,
+  "sources": [
+   "https://example.org/a"
+  ],
+  "photo": {
+   "commons": "File:A.jpg",
+   "author": "Anna Beispiel",
+   "license": "CC BY-SA 4.0",
+   "url": "https://example.org/File:A.jpg"
+  }
+ },
+ {
+  "id": "b",
+  "title": "Ort B",
+  "voice": "Charon",
+  "intro": true,
+  "lat": null,
+  "lon": null,
+  "sources": [],
+  "photo": null
+ },
+ {
+  "id": "c",
+  "title": "Ort C",
+  "voice": "Kore",
+  "intro": false,
+  "lat": 51.506,
+  "lon": -0.121,
+  "sources": [
+   "https://example.org/c"
+  ],
+  "photo": {
+   "commons": "File:C.jpg",
+   "author": "Carl Muster",
+   "license": "CC0",
+   "url": "https://example.org/File:C.jpg"
+  }
+ },
+ {
+  "id": "d",
+  "title": "Burg D",
+  "voice": "Charon",
+  "intro": false,
+  "lat": 51.507,
+  "lon": -0.12,
+  "sources": [
+   "https://example.org/d"
+  ],
+  "photo": null
+ }
+]

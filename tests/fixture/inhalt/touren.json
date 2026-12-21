@@ -1,0 +1,48 @@
+[
+ {
+  "id": "eins",
+  "title": "Tour Eins",
+  "badge": "Linie 1",
+  "from": "Anfang",
+  "to": "Ende",
+  "minutes": 10,
+  "legs": [],
+  "items": [
+   {
+    "place": "a",
+    "side": "links"
+   },
+   {
+    "place": "c",
+    "side": "rechts"
+   },
+   {
+    "note": "Haltestelle Mitte: hier aussteigen",
+    "noteBack": "Haltestelle Mitte: hier einsteigen"
+   },
+   {
+    "place": "d",
+    "side": "voraus"
+   }
+  ]
+ },
+ {
+  "id": "zwei",
+  "title": "Tour Zwei",
+  "badge": "2 + 3",
+  "from": "Start",
+  "to": "Ziel",
+  "minutes": 20,
+  "legs": [],
+  "items": [
+   {
+    "place": "b",
+    "side": "zufuss"
+   },
+   {
+    "place": "c",
+    "side": "links"
+   }
+  ]
+ }
+]
