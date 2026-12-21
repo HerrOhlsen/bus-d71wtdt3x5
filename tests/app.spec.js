@@ -99,7 +99,8 @@ test('Seite lädt nichts von fremden Servern', async ({ page }) => {
 
 test('Texte sind in den eingebetteten Schriften gesetzt', async ({ page }) => {
   await page.goto('/#/tour/eins');
-  await page.evaluate(() => document.fonts.ready);
-  expect(await page.evaluate(() => document.fonts.check('700 20px "Barlow Condensed"'))).toBe(true);
+  // A font only starts loading once text that uses it is on screen, so wait for the list first.
+  await expect(page.locator('.title').first()).toBeVisible();
+  await expect.poll(() => page.evaluate(() => document.fonts.check('700 20px "Barlow Condensed"'))).toBe(true);
   expect(await page.evaluate(() => getComputedStyle(document.querySelector('.title')).fontFamily)).toContain('Barlow Condensed');
 });

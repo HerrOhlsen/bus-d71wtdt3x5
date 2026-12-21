@@ -17,6 +17,11 @@ const state = {
   heard: new Set(),
 };
 
+const MEDIA_CACHE = 'media-v1'; // the same name as in sw.js
+// The offline box on the start page: leer, teilweise, fertig, fehler or ohne; null until checked.
+const offline = { state: null, saved: 0, total: 0, busy: false };
+let worker = null; // promise of the active service worker; stays null where the browser has none
+
 const HEARD_SHARE = 0.8; // a place counts as heard once this share of its clip has played
 const SEEK_STEPS = 1000;
 
@@ -222,6 +227,118 @@ function setupPlayer() {
   }
 }
 
+// Every clip, photo and thumbnail the app can show, as full addresses. Places without a recording add nothing.
+function mediaUrls() {
+  return state.places.flatMap(place => [place.audio, place.image, place.thumb])
+    .filter(Boolean).map(ref => new URL(ref, document.baseURI).href);
+}
+
+async function savedUrls() {
+  const cache = await caches.open(MEDIA_CACHE);
+  return new Set((await cache.keys()).map(request => request.url));
+}
+
+async function savedCount() {
+  const saved = await savedUrls();
+  return mediaUrls().filter(url => saved.has(url)).length;
+}
+
+// Loads what is missing and drops what no place refers to any more (a re-recorded clip has a new address).
+// One failed file does not stop the others. Resolves to true when everything is saved.
+async function saveAll() {
+  await worker; // the app shell must be in place before "works without internet" is true
+  const cache = await caches.open(MEDIA_CACHE);
+  const wanted = mediaUrls();
+  const saved = await savedUrls();
+  await Promise.all([...saved].filter(url => !wanted.includes(url)).map(url => cache.delete(url)));
+  let failed = 0;
+  for (const url of wanted.filter(url => !saved.has(url))) {
+    try {
+      const response = await fetch(url, { cache: 'no-store' });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      await cache.put(url, response);
+      offline.saved += 1;
+      renderOffline();
+    } catch (e) {
+      failed += 1;
+    }
+  }
+  return failed === 0;
+}
+
+async function startSaving() {
+  if (offline.busy) return;
+  offline.busy = true;
+  offline.state = 'teilweise';
+  renderOffline();
+  let complete = false;
+  try {
+    complete = await saveAll();
+  } catch (e) {
+    complete = false;
+  }
+  offline.busy = false;
+  if (!complete) {
+    offline.state = 'fehler';
+    renderOffline();
+    return;
+  }
+  await refreshOffline();
+  // Ask the browser not to clear the saved files when storage runs short.
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+}
+
+// Looks into the cache and shows the result in the offline box.
+async function refreshOffline() {
+  if (offline.busy) return renderOffline();
+  if (!window.caches || !worker) {
+    offline.state = 'ohne';
+    return renderOffline();
+  }
+  try {
+    offline.total = mediaUrls().length;
+    offline.saved = await savedCount();
+    offline.state = offline.saved >= offline.total ? 'fertig' : offline.saved ? 'teilweise' : 'leer';
+  } catch (e) {
+    offline.state = 'ohne'; // private mode: the cache exists but may not be opened
+  }
+  renderOffline();
+}
+
+function renderOffline() {
+  const section = document.getElementById('offline');
+  if (!section || !offline.state) return;
+  const megabytes = Math.max(1, Math.round(state.meta.mediaBytes / 1e6));
+  const texts = {
+    leer: `Noch nicht auf diesem Handy gespeichert. Bitte einmal im WLAN speichern (etwa ${megabytes} MB).`,
+    teilweise: `${offline.saved} von ${offline.total} gespeichert.`,
+    fertig: 'Alles gespeichert. Die App läuft jetzt ohne Internet.',
+    fehler: 'Das Speichern ist abgebrochen. Ist das WLAN weg?',
+    ohne: 'Dieser Browser kann nicht offline speichern.',
+  };
+  const labels = { leer: 'Jetzt speichern', teilweise: 'Weiter speichern', fehler: 'Nochmal versuchen' };
+  section.dataset.state = offline.state;
+  section.hidden = false;
+  const parts = [el('p', { text: texts[offline.state] })];
+  if (offline.busy) {
+    parts.push(el('progress', { max: offline.total, value: offline.saved }));
+  } else if (labels[offline.state]) {
+    parts.push(el('button', { id: 'save', class: 'act', type: 'button', text: labels[offline.state], onclick: startSaving }));
+  }
+  section.replaceChildren(...parts);
+}
+
+function setupWorker() {
+  if (!navigator.serviceWorker) return;
+  const updating = Boolean(navigator.serviceWorker.controller);
+  worker = navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready);
+  worker.catch(() => {}); // saveAll reports the failure when it matters
+  // A newly published version has taken over. Show it at once, but never cut off a clip or a download.
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (updating && audio.paused && !offline.busy) location.reload();
+  });
+}
+
 function backLink() {
   return el('a', { class: 'back', href: '#/', text: 'Zur Übersicht' });
 }
@@ -242,9 +359,11 @@ function renderStart() {
         el('a', { href: '#/alle', 'data-view': 'alle' },
           el('span', { class: 'name', text: 'Alle Orte' }),
           el('span', { class: 'way', text: 'Zum freien Auswählen, auch zu Fuß' })))),
+    el('section', { id: 'offline', 'aria-live': 'polite', hidden: true }),
     el('footer', { class: 'foot' },
       el('span', { text: 'Stimmen KI-generiert.' }),
       el('a', { href: '#/bildnachweise', text: 'Bildnachweise' })));
+  refreshOffline();
 }
 
 function renderTour(id) {
@@ -309,6 +428,7 @@ async function init() {
   state.tours = tours;
   state.meta = meta;
   setupPlayer();
+  setupWorker();
   window.addEventListener('hashchange', route);
   route();
 }

@@ -18,6 +18,7 @@ Audioguide für zwei Bustouren durch London, gebaut als statische Seite, die nac
 | Vertonen | `python3 tools/tts.py linie9` |
 | Fotos laden | `python3 tools/fotos.py` |
 | Lokal ansehen | `node tests/server.js docs 4174` |
+| App-Icons neu rendern | `node tools/make_icons.js` |
 
 Die Browsertests brauchen genau Playwright 1.66.0, die passenden Browser liegen schon im Cache des Rechners.
 
