@@ -1,0 +1,29 @@
+[
+ {
+  "id": "linie9",
+  "title": "Zum Museum",
+  "badge": "Linie 9",
+  "from": "Aldwych",
+  "to": "Royal Albert Hall",
+  "minutes": 36,
+  "legs": [
+   {"line": "9", "direction": "outbound", "fromStop": "Aldwych / Bush House", "toStop": "Kensington Palace"}
+  ],
+  "items": [
+   {"place": "t1-start", "side": "zufuss"},
+   {"place": "savoy", "side": "links"},
+   {"place": "charing", "side": "links"},
+   {"place": "trafalgar", "side": "rechts"},
+   {"place": "piccircus", "side": "voraus"},
+   {"place": "piccadilly", "side": "links"},
+   {"place": "greenpark", "side": "links"},
+   {"place": "hpc", "side": "voraus"},
+   {"place": "harrods", "side": "links"},
+   {"place": "kaserne", "side": "rechts"},
+   {"place": "hydepark", "side": "rechts"},
+   {"place": "albert", "side": "links"},
+   {"note": "Haltestelle „Royal Albert Hall“: hier aussteigen zum Museum", "noteBack": "Haltestelle „Royal Albert Hall“: hier einsteigen"},
+   {"place": "kensington", "side": "rechts"}
+  ]
+ }
+]

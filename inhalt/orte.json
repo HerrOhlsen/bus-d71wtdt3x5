@@ -1,0 +1,213 @@
+[
+ {
+  "id": "t1-start",
+  "title": "Einsteigen: oben vorne im Doppeldecker",
+  "voice": "Kore",
+  "intro": true,
+  "lat": null,
+  "lon": null,
+  "sources": [
+   "https://www.timeout.com/london/blog/most-googled-why-are-london-buses-red-110416",
+   "https://en.wikipedia.org/wiki/London_General_Omnibus_Company",
+   "https://en.wikipedia.org/wiki/Buses_in_London",
+   "https://artsandculture.google.com/story/GwWxYWh0IiD1Wg"
+  ],
+  "photo": null
+ },
+ {
+  "id": "savoy",
+  "title": "Savoy Hotel",
+  "voice": "Charon",
+  "intro": false,
+  "lat": 51.509898,
+  "lon": -0.120215,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Savoy_Hotel",
+   "https://www.thesavoylondon.com/savoy-stories",
+   "https://www.patrickcomerford.com/2022/10/savoy-court-has-its-own-rules-but-is-it.html",
+   "https://api.parliament.uk/historic-hansard/lords/1963/apr/30/strand-traffic-control"
+  ],
+  "photo": null
+ },
+ {
+  "id": "charing",
+  "title": "Charing Cross",
+  "voice": "Kore",
+  "intro": false,
+  "lat": 51.5084,
+  "lon": -0.1253,
+  "sources": [
+   "https://britishlistedbuildings.co.uk/101236708-queen-eleanor-memorial-cross-st-jamess-ward",
+   "https://en.wikipedia.org/wiki/Queen_Eleanor_Memorial_Cross",
+   "https://en.wikipedia.org/wiki/Eleanor_cross",
+   "https://en.wikipedia.org/wiki/Charing_Cross",
+   "http://www.bbc.co.uk/london/content/articles/2005/08/15/charingcross_feature.shtml",
+   "https://en.wikipedia.org/wiki/Equestrian_statue_of_Charles_I"
+  ],
+  "photo": null
+ },
+ {
+  "id": "trafalgar",
+  "title": "Trafalgar Square",
+  "voice": "Charon",
+  "intro": false,
+  "lat": 51.50772,
+  "lon": -0.12797,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Nelson%27s_Column",
+   "https://en.wikipedia.org/wiki/Battle_of_Trafalgar",
+   "https://en.wikipedia.org/wiki/Horatio_Nelson",
+   "https://en.wikipedia.org/wiki/Fourth_plinth",
+   "https://www.london.gov.uk/lady-blue-unveiled-londons-fourth-plinth",
+   "https://en.wikipedia.org/wiki/Trafalgar_Square",
+   "https://www.theartnewspaper.com/2026/09/10/a-tribute-to-everyday-women-tschabalala-selfs-fourth-plinth-commission-unveiled-in-london"
+  ],
+  "photo": null
+ },
+ {
+  "id": "piccircus",
+  "title": "Piccadilly Circus",
+  "voice": "Kore",
+  "intro": false,
+  "lat": 51.51,
+  "lon": -0.13444,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Piccadilly_Circus",
+   "https://britishlistedbuildings.co.uk/101265625-shaftesbury-memorial-fountain-eros-st-jamess-ward",
+   "https://en.wikipedia.org/wiki/Shaftesbury_Memorial_Fountain"
+  ],
+  "photo": null
+ },
+ {
+  "id": "piccadilly",
+  "title": "Piccadilly: Fortnum & Mason und Burlington Arcade",
+  "voice": "Charon",
+  "intro": false,
+  "lat": 51.5083,
+  "lon": -0.1384,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Fortnum_%26_Mason",
+   "https://www.bitesizedbritain.co.uk/fortnum-and-mason---owing-its-existence-to-an-entrepreneurial111/",
+   "https://londonremembers.com/memorial/1140",
+   "https://en.wikipedia.org/wiki/Burlington_Arcade",
+   "https://www.countrylife.co.uk/luxury/meet-beadles-centuries-old-private-police-force-burlington-arcade-worlds-swishest-shopping-mall-193993",
+   "https://en.wikipedia.org/wiki/Piccadilly",
+   "https://en.wikipedia.org/wiki/Piccadilly_Circus"
+  ],
+  "photo": null
+ },
+ {
+  "id": "greenpark",
+  "title": "Green Park und der Buckingham Palace",
+  "voice": "Kore",
+  "intro": false,
+  "lat": 51.5042,
+  "lon": -0.1436,
+  "sources": [
+   "https://www.royal.uk/royal-residences-buckingham-palace",
+   "https://www.royal.uk/royal-standard",
+   "https://www.royal.uk/changing-guard",
+   "https://www.royalparks.org.uk/visit/parks/green-park/horticulture",
+   "https://en.wikipedia.org/wiki/Green_Park",
+   "https://www.royalparks.org.uk/visit/parks/green-park",
+   "https://royalparks.org.uk/visit/parks/green-park/faqs"
+  ],
+  "photo": null
+ },
+ {
+  "id": "hpc",
+  "title": "Hyde Park Corner",
+  "voice": "Charon",
+  "intro": false,
+  "lat": 51.5025,
+  "lon": -0.1508,
+  "sources": [
+   "https://www.english-heritage.org.uk/visit/places/wellington-arch/history/description/",
+   "https://www.english-heritage.org.uk/about/search-news/wellington-arch-conservation/",
+   "https://www.english-heritage.org.uk/visit/places/wellington-arch/history/",
+   "https://en.wikipedia.org/wiki/Wellington_Arch",
+   "https://www.english-heritage.org.uk/visit/places/wellington-arch/",
+   "https://www.english-heritage.org.uk/visit/places/apsley-house/history/",
+   "https://www.english-heritage.org.uk/visit/places/apsley-house/"
+  ],
+  "photo": null
+ },
+ {
+  "id": "harrods",
+  "title": "Harrods",
+  "voice": "Kore",
+  "intro": false,
+  "lat": 51.49972,
+  "lon": -0.16361,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Harrods",
+   "https://www.gracesguide.co.uk/Harrods",
+   "https://historicengland.org.uk/listing/the-list/list-entry/1294346"
+  ],
+  "photo": null
+ },
+ {
+  "id": "kaserne",
+  "title": "Die Kaserne der königlichen Pferde",
+  "voice": "Charon",
+  "intro": false,
+  "lat": 51.5019,
+  "lon": -0.1667,
+  "sources": [
+   "https://www.royal.uk/queen-prince-wales-visit-household-cavalry-hyde-park",
+   "https://en.wikipedia.org/wiki/Household_Cavalry_Mounted_Regiment",
+   "https://en.wikipedia.org/wiki/Hyde_Park_Barracks",
+   "https://www.householddivision.org.uk/king-life-guard",
+   "https://householdcavalrymuseum.co.uk/event/the-kings-life-guard/"
+  ],
+  "photo": null
+ },
+ {
+  "id": "hydepark",
+  "title": "Hyde Park",
+  "voice": "Kore",
+  "intro": false,
+  "lat": 51.5073,
+  "lon": -0.1657,
+  "sources": [
+   "https://royalparks.org.uk/visit/parks/hyde-park/faqs",
+   "https://en.wikipedia.org/wiki/Hyde_Park",
+   "https://en.wikipedia.org/wiki/Serpentine_(lake",
+   "https://www.royalparks.org.uk/visit/parks/hyde-park/history",
+   "https://www.royalparks.org.uk/visit/parks/hyde-park"
+  ],
+  "photo": null
+ },
+ {
+  "id": "albert",
+  "title": "Royal Albert Hall und Albert Memorial",
+  "voice": "Charon",
+  "intro": false,
+  "lat": 51.5011,
+  "lon": -0.1775,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Royal_Albert_Hall",
+   "https://www.royalparks.org.uk/parks/kensington-gardens/things-to-see-and-do/memorials-fountains-and-statues/the-albert-memorial",
+   "https://en.wikipedia.org/wiki/Albert_Memorial",
+   "https://www.vam.ac.uk/articles/building-the-museum",
+   "https://en.wikipedia.org/wiki/Albertopolis",
+   "https://www.british-history.ac.uk/node/40139"
+  ],
+  "photo": null
+ },
+ {
+  "id": "kensington",
+  "title": "Zugabe: Kensington Palace",
+  "voice": "Kore",
+  "intro": false,
+  "lat": 51.505278,
+  "lon": -0.188333,
+  "sources": [
+   "https://www.royal.uk/royal-residences-kensington-palace",
+   "https://en.wikipedia.org/wiki/Kensington_Palace",
+   "https://www.royal.uk/royal-residences-buckingham-palace",
+   "https://en.wikipedia.org/wiki/Peter_Pan_statue_in_Kensington_Gardens"
+  ],
+  "photo": null
+ }
+]
