@@ -45,6 +45,23 @@ class RealContent(unittest.TestCase):
         used = {item["place"] for tour in self.tours for item in tour["items"] if "place" in item}
         self.assertEqual({place["id"] for place in self.places}, used)
 
+    def test_every_text_file_belongs_to_a_place(self):
+        known = {place["id"] for place in self.places}
+        orphans = sorted(path.stem for path in (INHALT / "texte").glob("*.txt") if path.stem not in known)
+        self.assertEqual([], orphans)
+
+    def test_both_tours_exist_and_share_three_places(self):
+        ids = {tour["id"]: {item["place"] for item in tour["items"] if "place" in item} for tour in self.tours}
+        self.assertEqual({"linie9", "wahrzeichen"}, set(ids))
+        self.assertEqual({"savoy", "charing", "trafalgar"}, ids["linie9"] & ids["wahrzeichen"])
+
+    def test_notes_have_a_return_wording(self):
+        for tour in self.tours:
+            for item in tour["items"]:
+                if "note" in item:
+                    with self.subTest(tour=tour["id"], note=item["note"]):
+                        self.assertTrue(item.get("noteBack"))
+
 
 if __name__ == "__main__":
     unittest.main()

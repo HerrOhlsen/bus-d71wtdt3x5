@@ -209,5 +209,241 @@
    "https://en.wikipedia.org/wiki/Peter_Pan_statue_in_Kensington_Gardens"
   ],
   "photo": null
+ },
+ {
+  "id": "t2-start",
+  "title": "So läuft die Tour: zwei Brücken, zwei Busse",
+  "voice": "Charon",
+  "intro": true,
+  "lat": null,
+  "lon": null,
+  "sources": [],
+  "photo": null
+ },
+ {
+  "id": "eye",
+  "title": "London Eye",
+  "voice": "Kore",
+  "intro": false,
+  "lat": 51.5033,
+  "lon": -0.1194,
+  "sources": [
+   "https://www.londoneye.com/about-us/history/",
+   "https://www.londoneye.com/our-company/blog/london-eye-facts/",
+   "https://en.wikipedia.org/wiki/London_Eye"
+  ],
+  "photo": null
+ },
+ {
+  "id": "bigben",
+  "title": "Big Ben",
+  "voice": "Charon",
+  "intro": false,
+  "lat": 51.5007,
+  "lon": -0.1245,
+  "sources": [
+   "https://virtualtours-assets.parliament.uk/elizabeth-tower/index.html",
+   "https://en.wikipedia.org/wiki/Big_Ben",
+   "https://en.wikipedia.org/wiki/Palace_of_Westminster"
+  ],
+  "photo": null
+ },
+ {
+  "id": "parliament",
+  "title": "Houses of Parliament",
+  "voice": "Kore",
+  "intro": false,
+  "lat": 51.4992,
+  "lon": -0.1247,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Gunpowder_Plot",
+   "https://www.rmg.co.uk/stories/royal-history/gunpowder-plot-what-history-behind-bonfire-night",
+   "https://www.hansardsociety.org.uk/blog/the-state-opening-of-parliament-history-tradition-and-what-to-expect",
+   "https://en.wikipedia.org/wiki/Palace_of_Westminster"
+  ],
+  "photo": null
+ },
+ {
+  "id": "abbey",
+  "title": "Westminster Abbey",
+  "voice": "Charon",
+  "intro": false,
+  "lat": 51.4994,
+  "lon": -0.1275,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Westminster_Abbey",
+   "https://en.wikipedia.org/wiki/Coronation_Chair",
+   "https://www.coronationroll.gov.uk/further_info/coronation-chair/",
+   "https://en.wikipedia.org/wiki/Stephen_Hawking",
+   "https://www.pbs.org/newshour/world/stephen-hawkings-ashes-to-be-buried-in-westminster-abbey"
+  ],
+  "photo": null
+ },
+ {
+  "id": "downing",
+  "title": "Downing Street und Whitehall",
+  "voice": "Kore",
+  "intro": false,
+  "lat": 51.5033,
+  "lon": -0.1275,
+  "sources": [
+   "https://en.wikipedia.org/wiki/10_Downing_Street",
+   "https://www.gov.uk/government/history/10-downing-street",
+   "https://en.wikipedia.org/wiki/Chief_Mouser_to_the_Cabinet_Office",
+   "https://www.lbc.co.uk/article/no-10-downing-street-larry-cat-retire-5HjdSX7_2/",
+   "https://www.lbc.co.uk/news/uk/larry-downing-street-cat-health-scare/",
+   "https://english-heritage.org.uk/visit/places/the-cenotaph/history",
+   "https://en.wikipedia.org/wiki/The_Cenotaph",
+   "https://en.wikipedia.org/wiki/Whitehall",
+   "https://en.wikipedia.org/wiki/Downing_Street",
+   "https://en.wikipedia.org/wiki/The_Cenotaph,_Whitehall"
+  ],
+  "photo": null
+ },
+ {
+  "id": "horseguards",
+  "title": "Horse Guards",
+  "voice": "Charon",
+  "intro": false,
+  "lat": 51.5047,
+  "lon": -0.1272,
+  "sources": [
+   "https://www.householddivision.org.uk/king-life-guard",
+   "https://www.royalparks.org.uk/parks/st-jamess-park/things-to-see-and-do/landmarks-and-viewpoints/horse-guards-parade",
+   "https://householdcavalrymuseum.co.uk/the-kings-life-guard/",
+   "https://thefield.co.uk/country-house/queens-horses-black-beauties-knightsbridge-31908",
+   "https://en.wikipedia.org/wiki/Horse_Guards_(building"
+  ],
+  "photo": null
+ },
+ {
+  "id": "courts",
+  "title": "St Clement Danes und der Justizpalast",
+  "voice": "Kore",
+  "intro": false,
+  "lat": 51.5136,
+  "lon": -0.1133,
+  "sources": [
+   "https://en.wikipedia.org/wiki/St_Clement_Danes",
+   "https://en.wikipedia.org/wiki/Oranges_and_Lemons",
+   "https://en.wikipedia.org/wiki/Royal_Courts_of_Justice"
+  ],
+  "photo": null
+ },
+ {
+  "id": "fleet",
+  "title": "Fleet Street und der Drache",
+  "voice": "Charon",
+  "intro": false,
+  "lat": 51.51361,
+  "lon": -0.11194,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Temple_Bar",
+   "https://en.wikipedia.org/wiki/Temple_Bar_Memorial",
+   "https://en.wikipedia.org/wiki/City_of_London_swords",
+   "https://en.wikipedia.org/wiki/Fleet_Street",
+   "https://en.wikipedia.org/wiki/River_Fleet",
+   "https://en.wikipedia.org/wiki/Temple_Bar,_London",
+   "https://en.wikipedia.org/wiki/City_of_London"
+  ],
+  "photo": null
+ },
+ {
+  "id": "stpauls",
+  "title": "St Paul's Cathedral",
+  "voice": "Kore",
+  "intro": false,
+  "lat": 51.5139,
+  "lon": -0.0983,
+  "sources": [
+   "https://en.wikipedia.org/wiki/St_Paul%27s_Cathedral",
+   "https://en.wikipedia.org/wiki/Great_Fire_of_London",
+   "https://londonmuseum.org.uk/collections/london-stories/a-history-of-st-pauls-cathedral",
+   "https://www.stpauls.co.uk/node/104"
+  ],
+  "photo": null
+ },
+ {
+  "id": "londonstone",
+  "title": "Zugabe: London Stone",
+  "voice": "Charon",
+  "intro": false,
+  "lat": 51.5116,
+  "lon": -0.0895,
+  "sources": [
+   "https://www.londonmuseum.org.uk/blog/london-stone-in-seven-strange-myths/",
+   "https://en.wikipedia.org/wiki/London_Stone"
+  ],
+  "photo": null
+ },
+ {
+  "id": "monument",
+  "title": "The Monument",
+  "voice": "Kore",
+  "intro": false,
+  "lat": 51.5103,
+  "lon": -0.0858,
+  "sources": [
+   "https://www.themonument.org.uk/",
+   "https://en.wikipedia.org/wiki/Monument_to_the_Great_Fire_of_London",
+   "https://en.wikipedia.org/wiki/Great_Fire_of_London",
+   "https://www.historic-uk.com/HistoryUK/HistoryofEngland/The-Great-Fire-of-London/"
+  ],
+  "photo": null
+ },
+ {
+  "id": "skyline",
+  "title": "Wolkenkratzer mit Spitznamen",
+  "voice": "Charon",
+  "intro": false,
+  "lat": 51.51128,
+  "lon": -0.08353,
+  "sources": [
+   "https://www.architectsjournal.co.uk/news/vinolys-walkie-talkie-accused-of-melting-cars",
+   "https://www.dezeen.com/2013/09/02/rafael-vinolys-walkie-talkie-melts-cars/",
+   "https://www.nationalgeographic.com/news/2013/9/130904-walkie-talkie-building-london-melts-sunlight-physics-science/",
+   "https://en.wikipedia.org/wiki/20_Fenchurch_Street",
+   "https://www.archdaily.com/507359/whatsapp:/send",
+   "https://www.imperial.ac.uk/news/190748/did-british-weather-save-from-walkie/",
+   "https://en.wikipedia.org/wiki/30_St_Mary_Axe",
+   "https://en.wikipedia.org/wiki/122_Leadenhall_Street",
+   "https://en.wikipedia.org/wiki/The_Shard"
+  ],
+  "photo": null
+ },
+ {
+  "id": "tower",
+  "title": "Tower of London",
+  "voice": "Kore",
+  "intro": false,
+  "lat": 51.50806,
+  "lon": -0.07611,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Ravens_of_the_Tower_of_London",
+   "https://daily.jstor.org/fakelore-tower-ravens/",
+   "https://en.wikipedia.org/wiki/White_bear_of_Henry_III",
+   "https://www.historyhit.com/lions-and-tigers-and-bears-the-tower-of-london-menagerie/",
+   "https://en.wikipedia.org/wiki/Elephant_of_Henry_III",
+   "https://en.wikipedia.org/wiki/Tower_of_London",
+   "https://www.nationalgeographic.com/history/history-magazine/article/the-tower-of-london-has-terrified-people-for-nearly-1000-years",
+   "https://en.wikipedia.org/wiki/Yeoman_Warders"
+  ],
+  "photo": null
+ },
+ {
+  "id": "towerbridge",
+  "title": "Tower Bridge",
+  "voice": "Charon",
+  "intro": false,
+  "lat": 51.50556,
+  "lon": -0.07528,
+  "sources": [
+   "https://www.towerbridge.org.uk/stories/top-facts-of-tower-bridge",
+   "https://en.wikipedia.org/wiki/Tower_Bridge",
+   "https://www.towerbridge.org.uk/stories/why-does-tower-bridge-open",
+   "https://www.towerbridge.org.uk/stories/bus-jump",
+   "https://en.wikipedia.org/wiki/Albert_Gunter"
+  ],
+  "photo": null
  }
 ]

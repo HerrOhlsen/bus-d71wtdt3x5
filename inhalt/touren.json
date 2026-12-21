@@ -11,6 +11,7 @@
   ],
   "items": [
    {"place": "t1-start", "side": "zufuss"},
+   {"note": "Einsteigen: Linie 9 Richtung Hammersmith an „Aldwych / Bush House“", "noteBack": "Endhaltestelle „Aldwych“: hier aussteigen"},
    {"place": "savoy", "side": "links"},
    {"place": "charing", "side": "links"},
    {"place": "trafalgar", "side": "rechts"},
@@ -22,8 +23,43 @@
    {"place": "kaserne", "side": "rechts"},
    {"place": "hydepark", "side": "rechts"},
    {"place": "albert", "side": "links"},
-   {"note": "Haltestelle „Royal Albert Hall“: hier aussteigen zum Museum", "noteBack": "Haltestelle „Royal Albert Hall“: hier einsteigen"},
+   {"note": "Haltestelle „Royal Albert Hall“: hier aussteigen zum Museum", "noteBack": "Einsteigen: Linie 9 Richtung Aldwych an „Royal Albert Hall“"},
    {"place": "kensington", "side": "rechts"}
+  ]
+ },
+ {
+  "id": "wahrzeichen",
+  "title": "Von Big Ben zum Tower",
+  "badge": "26 + 15",
+  "from": "Westminster Bridge",
+  "to": "Tower Bridge",
+  "minutes": 34,
+  "legs": [
+   {"line": "26", "direction": "inbound", "fromStop": "Westminster Stn  / Parliament Square", "toStop": "St Paul's Cathedral"},
+   {"line": "15", "direction": "inbound", "fromStop": "St Paul's Cathedral", "toStop": "Tower of London / Tower Hill Station"}
+  ],
+  "items": [
+   {"place": "t2-start", "side": "zufuss"},
+   {"place": "eye", "side": "zufuss"},
+   {"place": "bigben", "side": "zufuss"},
+   {"place": "parliament", "side": "zufuss"},
+   {"place": "abbey", "side": "zufuss"},
+   {"note": "Einsteigen: Linie 26 Richtung Hackney Wick an „Westminster Station / Parliament Square“", "noteBack": "Haltestelle „Westminster Station / Parliament Square“: hier aussteigen"},
+   {"place": "downing", "side": "links"},
+   {"place": "horseguards", "side": "links"},
+   {"place": "trafalgar", "side": "voraus"},
+   {"place": "charing", "side": "rechts"},
+   {"place": "savoy", "side": "rechts"},
+   {"place": "courts", "side": "voraus"},
+   {"place": "fleet", "side": "voraus"},
+   {"place": "stpauls", "side": "voraus"},
+   {"note": "Haltestelle „St Paul's Cathedral“: hier in die Linie 15 Richtung Blackwall umsteigen", "noteBack": "Haltestelle „St Paul's Cathedral“: hier in die Linie 26 Richtung Victoria umsteigen"},
+   {"place": "londonstone", "side": "links"},
+   {"place": "monument", "side": "rechts"},
+   {"place": "skyline", "side": "links"},
+   {"place": "tower", "side": "rechts"},
+   {"note": "Haltestelle „Tower of London“: hier aussteigen", "noteBack": "Einsteigen: Linie 15 Richtung Charing Cross an „Tower of London“"},
+   {"place": "towerbridge", "side": "zufuss"}
   ]
  }
 ]
