@@ -52,6 +52,25 @@ class Similarity(unittest.TestCase):
         self.assertEqual(tts.similarity(LONG, ""), 0.0)
 
 
+class Numbers(unittest.TestCase):
+    """A take can match word for word and still say the wrong year: one word in three hundred."""
+
+    def test_a_different_year_is_caught(self):
+        self.assertEqual(tts.wrong_numbers("Sie sind seit 1755 hier zu Hause.", "Sie sind seit 1725 hier zu Hause."), ["1755"])
+
+    def test_the_same_numbers_pass(self):
+        self.assertEqual(tts.wrong_numbers("Seit 1755, mit 273 Pferden.", "seit 1755 mit 273 Pferden"), [])
+
+    def test_thousands_separator_is_no_difference(self):
+        self.assertEqual(tts.wrong_numbers("Mehr als 5000 Zuhörer.", "Mehr als 5.000 Zuhörer."), [])
+
+    def test_a_number_written_out_by_the_listener_passes(self):
+        self.assertEqual(tts.wrong_numbers("Mehr als 5000 Zuhörer.", "Mehr als fünftausend Zuhörer."), [])
+
+    def test_clock_times_the_listener_writes_in_digits_pass(self):
+        self.assertEqual(tts.wrong_numbers("Um zehn Uhr, seit 1755.", "Um 10:00 Uhr, seit 1755."), [])
+
+
 class Paragraphs(unittest.TestCase):
     def test_title_and_short_paragraphs_join_their_neighbour(self):
         text = "Der Titel.\n\n" + "eins " * 30 + "\n\nKurz.\n\n" + "zwei " * 30 + "\n\nEnde gut.\n"
@@ -149,6 +168,15 @@ class Produce(unittest.TestCase):
         self.assertEqual(log["mode"], "ganz")
         self.assertEqual(json.loads((tts.CACHE / "probe.json").read_text(encoding="utf-8")), log)
         self.assertFalse(tts.needs_run(self.text, log, mp3_exists=True))
+
+    def test_a_take_with_a_wrong_year_is_spoken_again(self):
+        text = self.text + "\n\nSeit 1755 steht es hier."
+        heard = iter([text.replace("1755", "1725"), text])
+        tts.transcribe = lambda wav: next(heard)
+        log = tts.produce(self.place, text, self.site)
+        self.assertEqual(len(self.spoken), 2)
+        self.assertEqual(log["similarity"], 1.0)
+        self.assertIn("1755", log["transcript"])
 
     def test_three_bad_takes_then_paragraph_by_paragraph(self):
         parts = tts.split_paragraphs(self.text)

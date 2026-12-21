@@ -61,6 +61,19 @@ def similarity(expected: str, heard: str) -> float:
     return difflib.SequenceMatcher(None, a, b, autojunk=False).ratio()
 
 
+def _numbers(text: str) -> set[str]:
+    """Numbers of three and more digits, thousands separators taken out."""
+    found = (re.sub(r"\D", "", raw) for raw in re.findall(r"\d[\d.]*\d", text))
+    return {number for number in found if len(number) >= 3}
+
+
+def wrong_numbers(expected: str, heard: str) -> list[str]:
+    """Years and figures of the text that the take says differently. A number the listener merely
+    wrote out in words is no finding: it only counts if another number was heard in its place."""
+    want, got = _numbers(expected), _numbers(heard)
+    return sorted(want - got) if got - want else []
+
+
 def split_paragraphs(text: str) -> list[str]:
     """Paragraphs for speaking one by one. The title and other short paragraphs join a neighbour."""
     parts: list[str] = []
@@ -179,7 +192,7 @@ def _checked_take(text: str, voice: str) -> tuple[bytes, str, float] | None:
         pcm = speak(text, voice)
         heard = _listen(pcm)
         score = similarity(text, heard)
-        if score >= THRESHOLD:
+        if score >= THRESHOLD and not wrong_numbers(text, heard):
             return pcm, heard, score
     return None
 
