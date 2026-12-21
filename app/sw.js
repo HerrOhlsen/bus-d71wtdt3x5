@@ -2,8 +2,13 @@
 // version is published. Clips and photos are saved by the page (saveAll in app.js) under their full
 // address including the content hash, so a re-recorded clip never plays from a stale copy.
 const VERSION = "__VERSION__";
-const SHELL_CACHE = "shell-" + VERSION;
-const MEDIA_CACHE = "media-v1";
+// All apps of one GitHub Pages account share one origin and with it one cache storage. So every cache of
+// this app carries its prefix, and only caches with this prefix are ever deleted here.
+const PREFIX = "busguide-";
+const SHELL_CACHE = PREFIX + "shell-" + VERSION;
+const MEDIA_CACHE = PREFIX + "media-v1";
+// The names this app used before it had a prefix; cleared away once.
+const LEGACY = /^(shell-[0-9a-f]{12}|media-v1)$/;
 const SHELL = [
   "./", "index.html", "app.js", "app.css",
   "data/places.json", "data/tours.json", "data/map.json", "data/meta.json",
@@ -21,7 +26,8 @@ self.addEventListener("install", event => {
 
 self.addEventListener("activate", event => {
   event.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(key => key !== SHELL_CACHE && key !== MEDIA_CACHE).map(key => caches.delete(key))))
+    .then(keys => Promise.all(keys.filter(key => (key.startsWith(PREFIX) || LEGACY.test(key)) && key !== SHELL_CACHE && key !== MEDIA_CACHE)
+      .map(key => caches.delete(key))))
     .then(() => self.clients.claim()));
 });
 

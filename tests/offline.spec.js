@@ -136,7 +136,7 @@ test('Neu vertonte Datei: teilweise, nur die neue wird geladen, alte fliegt raus
     expect(fetched).toHaveLength(1);
     expect(fetched[0]).toContain('audio/a.mp3');
     expect(fetched[0]).not.toContain(oldClip);
-    const keys = await page.evaluate(async () => (await (await caches.open('media-v1')).keys()).map(r => r.url));
+    const keys = await page.evaluate(async () => (await (await caches.open('busguide-media-v1')).keys()).map(r => r.url));
     expect(keys).toHaveLength(MEDIA);
     expect(keys.filter(url => url.includes('audio/a.mp3'))).toHaveLength(1);
   } finally {
@@ -204,5 +204,36 @@ test('Manifest und Icons für den Startbildschirm', async ({ page, request }) =>
     const answer = await request.get('/' + icon.src);
     expect(answer.status()).toBe(200);
     expect(answer.headers()['content-type']).toBe('image/png');
+  }
+});
+
+// Every app of one GitHub Pages account lives under the same origin and shares its cache storage.
+test('Der Offline-Speicher anderer Apps unter derselben Adresse bleibt unberührt, auch nach einem Update', async ({ page }) => {
+  await page.goto('/gibt-es-nicht'); // a page of this origin without the app: nothing is installed yet
+  await page.evaluate(async () => {
+    for (const name of ['shell-v1', 'audio-v1', 'zahlen-v3', 'shell-0123456789ab', 'media-v1']) {
+      await (await caches.open(name)).put('/x', new Response('x'));
+    }
+  });
+  // The app reloads itself after an update; a look taken in that moment is simply taken again.
+  const names = () => page.evaluate(() => caches.keys()).catch(() => []);
+  const own = async () => (await names()).filter(name => name.startsWith('busguide-shell-'));
+  await page.goto('/');
+  await expect(box(page)).toHaveAttribute('data-state', 'leer');
+  // The app's own names from before it had a prefix are cleared away once.
+  await expect.poll(names).not.toContain('shell-0123456789ab');
+  await expect.poll(names).not.toContain('media-v1');
+  expect(await names()).toEqual(expect.arrayContaining(['shell-v1', 'audio-v1', 'zahlen-v3']));
+  const before = await own();
+  expect(before).toHaveLength(1);
+  rebuild('--variant', '2');
+  try {
+    await page.reload();
+    await expect.poll(async () => { const now = await own(); return now.length === 1 && now[0] !== before[0]; },
+      { timeout: 15000 }).toBe(true);
+    await expect(box(page)).toHaveAttribute('data-state', 'leer');
+    await expect.poll(names).toEqual(expect.arrayContaining(['shell-v1', 'audio-v1', 'zahlen-v3']));
+  } finally {
+    rebuild();
   }
 });

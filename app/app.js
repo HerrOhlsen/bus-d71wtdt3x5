@@ -18,7 +18,7 @@ const state = {
   heard: new Set(),
 };
 
-const MEDIA_CACHE = 'media-v1'; // the same name as in sw.js
+const MEDIA_CACHE = 'busguide-media-v1'; // the same name as in sw.js
 // The offline box on the start page: leer, teilweise, fertig, fehler or ohne; null until checked.
 const offline = { state: null, saved: 0, total: 0, busy: false };
 let worker = null; // promise of the active service worker; stays null where the browser has none
