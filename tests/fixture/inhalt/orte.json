@@ -41,7 +41,8 @@
    "author": "Carl Muster",
    "license": "CC0",
    "url": "https://example.org/File:C.jpg"
-  }
+  },
+  "short": "C kurz"
  },
  {
   "id": "d",

@@ -18,6 +18,7 @@ Audioguide für zwei Bustouren durch London, gebaut als statische Seite, die nac
 | Blickrichtungen vorschlagen | `python3 tools/seiten.py` |
 | Vertonen | `python3 tools/tts.py linie9` |
 | Fotos laden | `python3 tools/fotos.py` |
+| Kartendaten erzeugen (Buslinien von TfL, Themse und Parks von OpenStreetMap) | `python3 tools/karte.py` |
 | Lokal ansehen | `node tests/server.js docs 4174` |
 | App-Icons neu rendern | `node tools/make_icons.js` |
 

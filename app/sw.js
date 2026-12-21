@@ -6,7 +6,7 @@ const SHELL_CACHE = "shell-" + VERSION;
 const MEDIA_CACHE = "media-v1";
 const SHELL = [
   "./", "index.html", "app.js", "app.css",
-  "data/places.json", "data/tours.json", "data/meta.json",
+  "data/places.json", "data/tours.json", "data/map.json", "data/meta.json",
   "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png",
   "fonts/barlow-condensed-latin-700-normal.woff2", "fonts/barlow-latin-400-normal.woff2",
   "fonts/barlow-latin-600-normal.woff2",

@@ -71,6 +71,9 @@ def load_content(inhalt: Path) -> tuple[list[dict], list[dict]]:
     return places, tours
 
 
+EMPTY_MAP = {"water": [], "parks": [], "labels": [], "tours": {}}
+
+
 def media_ref(site: Path, rel: str) -> str | None:
     """Path with a content hash, so a re-recorded file gets a new address. None if the file is missing."""
     path = site / rel
@@ -110,6 +113,9 @@ def build(inhalt: Path, app: Path, site: Path) -> dict:
             "title": place["title"],
             "text": place["text"],
             "intro": bool(place.get("intro")),
+            "short": place.get("short") or place["title"],
+            "lat": place.get("lat"),
+            "lon": place.get("lon"),
             "audio": refs["audio"],
             "seconds": mp3_seconds(site / "audio" / f"{pid}.mp3") if refs["audio"] else None,
             "image": refs["image"],
@@ -122,18 +128,23 @@ def build(inhalt: Path, app: Path, site: Path) -> dict:
 
     places_json = json.dumps(out_places, ensure_ascii=False, indent=1)
     tours_json = json.dumps(out_tours, ensure_ascii=False, indent=1)
+    map_file = inhalt / "karte.json"  # written by tools/karte.py
+    map_json = (map_file.read_text(encoding="utf-8").strip() if map_file.exists()
+                else json.dumps(EMPTY_MAP))
     digest = hashlib.sha1()
     for path in sorted(p for p in app.rglob("*") if p.is_file()):
         digest.update(path.relative_to(app).as_posix().encode())
         digest.update(path.read_bytes())
     digest.update(places_json.encode())
     digest.update(tours_json.encode())
+    digest.update(map_json.encode())
     version = digest.hexdigest()[:12]
 
     data = site / "data"
     data.mkdir(exist_ok=True)
     (data / "places.json").write_text(places_json + "\n", encoding="utf-8")
     (data / "tours.json").write_text(tours_json + "\n", encoding="utf-8")
+    (data / "map.json").write_text(map_json + "\n", encoding="utf-8")
     (data / "meta.json").write_text(json.dumps({"version": version, "mediaBytes": media_bytes}) + "\n", encoding="utf-8")
 
     worker = site / "sw.js"

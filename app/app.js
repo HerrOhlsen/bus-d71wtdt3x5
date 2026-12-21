@@ -11,6 +11,7 @@ const state = {
   byId: {},
   tours: [],
   meta: { version: '', mediaBytes: 0 },
+  map: { water: [], parks: [], labels: [], tours: {} }, // data/map.json, drawn by the Karte tab
   list: [],      // place ids of the list on screen, in order
   open: null,    // place id whose text is unfolded
   current: null, // place id loaded in the player
@@ -133,6 +134,10 @@ function markRows() {
     row.classList.toggle('current', id === state.current);
     row.classList.toggle('heard', state.heard.has(id));
     row.querySelector('.state').textContent = state.heard.has(id) ? 'gehört' : '';
+  }
+  for (const spot of view.querySelectorAll('g.spot[data-place]')) {
+    spot.classList.toggle('current', spot.dataset.place === state.current);
+    spot.classList.toggle('heard', state.heard.has(spot.dataset.place));
   }
 }
 
@@ -343,6 +348,276 @@ function setupWorker() {
   });
 }
 
+// ---------- Map and position ----------
+
+const METRES_PER_DEGREE = 111320;
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const FAR_AWAY = 3000;      // metres to the nearest place beyond which the position is not drawn
+const SCALE_BARS = [10, 20, 50, 100, 200, 500, 1000, 2000];
+// The position watch of the map on screen. paint redraws that map after every change;
+// follow is on until the user moves the map by hand.
+const geo = { watch: null, fix: null, note: '', follow: true, paint: null };
+
+function svg(tag, attrs, ...children) {
+  const node = document.createElementNS(SVG_NS, tag);
+  for (const [key, value] of Object.entries(attrs || {})) {
+    if (value === null || value === undefined || value === false) continue;
+    if (key === 'text') node.textContent = value;
+    else if (key.startsWith('on')) node.addEventListener(key.slice(2), value);
+    else node.setAttribute(key, value);
+  }
+  node.append(...children.flat().filter(Boolean));
+  return node;
+}
+
+// East and north of origin in metres. Flat, which is exact enough over a few kilometres.
+function offset(point, origin) {
+  return [(point[1] - origin[1]) * Math.cos(origin[0] * Math.PI / 180) * METRES_PER_DEGREE,
+    (point[0] - origin[0]) * METRES_PER_DEGREE];
+}
+
+function metresBetween(a, b) {
+  return Math.hypot(...offset(b, a));
+}
+
+function niceDistance(metres) {
+  if (metres < 1000) return Math.round(metres / 5) * 5 + ' m';
+  if (metres < 20000) return (metres / 1000).toFixed(1).replace('.', ',') + ' km';
+  return Math.round(metres / 1000) + ' km';
+}
+
+// Decides where each place name goes: right, left, above or below its dot, wherever it covers the least
+// of the other dots and of the names placed before it. dots are positions in map units, unit is one pixel.
+function placeNames(dots, names, unit, minX, maxX) {
+  const size = 14 * unit;
+  const gap = 15 * unit;
+  const taken = dots.map(([x, y]) => ({ x0: x - 11 * unit, x1: x + 11 * unit, y0: y - 11 * unit, y1: y + 11 * unit }));
+  const shared = (a, b) => Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0))
+    * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));
+  const middle = (minX + maxX) / 2;
+  return dots.map(([x, y], i) => {
+    const wide = names[i].length * size * 0.58;
+    const beside = [
+      { anchor: 'start', dx: gap, dy: size * 0.36, box: { x0: x + gap, x1: x + gap + wide, y0: y - size * 0.6, y1: y + size * 0.6 } },
+      { anchor: 'end', dx: -gap, dy: size * 0.36, box: { x0: x - gap - wide, x1: x - gap, y0: y - size * 0.6, y1: y + size * 0.6 } },
+    ];
+    const over = { dy: -gap, y0: y - gap - size, y1: y - gap + size * 0.25 };
+    const under = { dy: gap + size * 0.8, y0: y + gap - size * 0.1, y1: y + gap + size };
+    const rows = [over, under].flatMap(row => [
+      { anchor: 'middle', dx: 0, x0: x - wide / 2, x1: x + wide / 2 },
+      { anchor: 'start', dx: -gap / 2, x0: x - gap / 2, x1: x - gap / 2 + wide },
+      { anchor: 'end', dx: gap / 2, x0: x + gap / 2 - wide, x1: x + gap / 2 },
+    ].map(col => ({ anchor: col.anchor, dx: col.dx, dy: row.dy, box: { x0: col.x0, x1: col.x1, y0: row.y0, y1: row.y1 } })));
+    const options = [...(x < middle ? beside : beside.reverse()), ...rows]; // first choice: the roomier side
+    let best = null;
+    for (const option of options) {
+      // Worst is a name cut off at the edge, then a covered dot, then a covered name.
+      const outside = Math.max(0, minX - option.box.x0) + Math.max(0, option.box.x1 - maxX);
+      option.cost = outside * size * 6 + taken.reduce((sum, box, n) =>
+        sum + (n === i ? 0 : shared(option.box, box) * (n < dots.length ? 3 : 1)), 0);
+      if (!best || option.cost < best.cost) best = option;
+    }
+    taken.push(best.box);
+    return best;
+  });
+}
+
+// Draws a map to scale. Inside the SVG one unit is one metre on the ground, in every direction.
+// heading is the compass bearing that points up; frame lists the points that must be in the picture.
+function drawMap({ heading, frame, margin, minSpan, lines, spots, fix, onTap }) {
+  const origin = frame[0];
+  const turn = heading * Math.PI / 180;
+  const project = point => {
+    const [east, north] = offset(point, origin);
+    return [east * Math.cos(turn) - north * Math.sin(turn), -(east * Math.sin(turn) + north * Math.cos(turn))];
+  };
+  const corners = frame.map(project);
+  let [minX, maxX] = [Math.min(...corners.map(c => c[0])) - margin, Math.max(...corners.map(c => c[0])) + margin];
+  let [minY, maxY] = [Math.min(...corners.map(c => c[1])) - margin, Math.max(...corners.map(c => c[1])) + margin];
+  const grow = Math.max(0, minSpan - (maxX - minX)) / 2;
+  const growY = Math.max(0, minSpan - (maxY - minY)) / 2;
+  [minX, maxX, minY, maxY] = [minX - grow, maxX + grow, minY - growY, maxY + growY];
+  const width = view.clientWidth;
+  const unit = (maxX - minX) / width;           // metres per CSS pixel
+  const px = n => (n * unit).toFixed(2);
+  const path = line => line.map(point => project(point).map(v => v.toFixed(1)).join(',')).join(' ');
+  const at = point => { const [x, y] = project(point); return `translate(${x.toFixed(1)} ${y.toFixed(1)})`; };
+  const names = placeNames(spots.map(spot => project(spot.at)), spots.map(spot => spot.label), unit, minX, maxX);
+
+  const picture = svg('svg', { viewBox: `${minX} ${minY} ${maxX - minX} ${maxY - minY}`, width,
+    height: Math.round((maxY - minY) / unit), role: 'img', 'aria-label': 'Karte der Strecke' },
+  state.map.parks.map(ring => svg('polygon', { class: 'park', points: path(ring) })),
+  state.map.water.map(ring => svg('polygon', { class: 'water', points: path(ring) })),
+  // A park that is a place of this tour already carries its name at the dot.
+  state.map.labels.filter(label => !spots.some(spot => spot.label === label.text)).map(label => svg('text', { class: 'label', transform: at(label.at), 'font-size': px(13), text: label.text })),
+  lines.walk.map(line => svg('polyline', { class: 'walk', points: path(line), 'stroke-width': px(3), 'stroke-dasharray': `${px(5)} ${px(6)}` })),
+  lines.bus.map(line => svg('polyline', { class: 'bus', points: path(line), 'stroke-width': px(5) })),
+  spots.map((spot, i) => {
+    return svg('g', { class: 'spot ' + (spot.cls || ''), 'data-place': spot.id, transform: at(spot.at),
+      tabindex: onTap ? 0 : null, role: onTap ? 'button' : null, 'aria-label': spot.title,
+      onclick: onTap && (() => onTap(spot.id)),
+      onkeydown: onTap && (event => { if (event.key === 'Enter') onTap(spot.id); }) },
+    svg('rect', { class: 'hit', x: px(-22), y: px(-22), width: px(44), height: px(44) }),
+    svg('circle', { r: px(8), 'stroke-width': px(3) }),
+    svg('text', { x: names[i].dx.toFixed(2), y: names[i].dy.toFixed(2), 'text-anchor': names[i].anchor,
+      'font-size': px(14), 'stroke-width': px(4), text: spot.label }));
+  }),
+  fix && svg('g', { id: 'me', transform: at(fix.at) },
+    svg('circle', { class: 'ring', r: fix.accuracy.toFixed(1), 'stroke-width': px(1) }),
+    svg('circle', { class: 'dot', r: px(7), 'stroke-width': px(2.5) })));
+  return { picture, unit, widthMetres: maxX - minX };
+}
+
+function startLocating() {
+  Object.assign(geo, { fix: null, follow: true, note: 'Standort wird gesucht …' });
+  if (!navigator.geolocation) {
+    geo.note = 'Dieses Gerät gibt keinen Standort her.';
+    return;
+  }
+  geo.watch = navigator.geolocation.watchPosition(position => {
+    geo.fix = { at: [position.coords.latitude, position.coords.longitude], accuracy: position.coords.accuracy };
+    geo.note = '';
+    if (geo.paint) geo.paint();
+  }, error => {
+    if (error.code === 1) {
+      stopLocating();
+      geo.note = 'Der Standort ist für diese Seite gesperrt. Erlaube ihn in den Einstellungen des Browsers und lade die Seite neu.';
+    } else if (!geo.fix) {
+      geo.note = 'Noch kein Standort gefunden. Am Fenster oder draußen klappt es besser.';
+    }
+    if (geo.paint) geo.paint();
+  }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 30000 });
+}
+
+function stopLocating() {
+  if (geo.watch !== null) navigator.geolocation.clearWatch(geo.watch);
+  Object.assign(geo, { watch: null, fix: null, note: '' });
+}
+
+// The parts every map page shares: the button, the status line, north arrow, scale bar and the picture.
+function mapFrame(describe) {
+  const parts = {
+    locate: el('button', { id: 'locate', class: 'act', type: 'button', onclick: () => {
+      if (geo.watch === null) startLocating(); else stopLocating();
+      geo.paint();
+    } }),
+    tome: el('button', { id: 'tome', class: 'act', type: 'button', text: 'Zu mir', hidden: true, onclick: () => {
+      geo.follow = true;
+      geo.paint();
+    } }),
+    north: el('span', { id: 'north', title: 'Norden' }, el('span', { class: 'arrow', text: '↑' }), 'N'),
+    scale: el('span', { id: 'scale' }),
+    where: el('p', { id: 'where', 'aria-live': 'polite' }),
+    map: el('div', { id: 'map' }),
+  };
+  parts.node = el('div', { id: 'mapbox' },
+    el('div', { class: 'maptools' },
+      el('div', { class: 'row' }, parts.locate, parts.tome, parts.north, parts.scale),
+      parts.where),
+    parts.map);
+  // Fills the frame from a drawing; without one (nothing to show yet) the picture stays empty.
+  parts.show = (drawing, heading, onMap) => {
+    parts.locate.textContent = geo.watch === null ? 'Standort anzeigen' : 'Standort ausblenden';
+    parts.where.textContent = describe();
+    parts.north.dataset.heading = heading;
+    parts.north.querySelector('.arrow').style.transform = `rotate(${-heading}deg)`;
+    parts.north.hidden = parts.scale.hidden = !drawing;
+    parts.tome.hidden = !(onMap && !geo.follow);
+    parts.map.replaceChildren(...(drawing ? [drawing.picture] : []));
+    if (drawing) {
+      const metres = SCALE_BARS.filter(bar => bar <= drawing.widthMetres * 0.3).pop() || SCALE_BARS[0];
+      parts.scale.dataset.metres = metres;
+      parts.scale.style.width = (metres / drawing.unit).toFixed(2) + 'px';
+      parts.scale.textContent = metres + ' m';
+    }
+    if (onMap && geo.follow) parts.map.querySelector('#me').scrollIntoView({ block: 'center' });
+    markRows();
+  };
+  return parts;
+}
+
+// The compass bearing a tour mostly runs in, in quarter turns, so that streets stay upright on screen.
+function tourHeading(tour, dir) {
+  const lines = (state.map.tours[tour.id] || { bus: [] }).bus;
+  let heading = 0;
+  if (lines.length) {
+    const [east, north] = offset(lines[lines.length - 1].slice(-1)[0], lines[0][0]);
+    heading = (Math.round(Math.atan2(east, north) / (Math.PI / 2)) * 90 + 360) % 360;
+  }
+  return dir === 'rueck' ? (heading + 180) % 360 : heading;
+}
+
+// The Karte tab of a tour: the route to scale, travel direction up, so left on screen is left of the bus.
+function tourMap(tour, dir, items) {
+  const lines = state.map.tours[tour.id] || { bus: [], walk: [] };
+  const places = items.filter(item => 'place' in item).map(item => state.byId[item.place])
+    .filter(place => place.lat !== null && !place.intro);
+  const spots = places.map(place => ({ id: place.id, at: [place.lat, place.lon], label: place.short, title: place.title,
+    cls: place.audio ? '' : 'pending' }));
+  const frame = [...lines.bus.flat(), ...lines.walk.flat(), ...spots.map(spot => spot.at)];
+  const heading = tourHeading(tour, dir);
+  const nearest = () => places.map(place => ({ place, metres: metresBetween(geo.fix.at, [place.lat, place.lon]) }))
+    .sort((a, b) => a.metres - b.metres)[0];
+  const parts = mapFrame(() => {
+    if (geo.note || !geo.fix || !places.length) return geo.note;
+    const { place, metres } = nearest();
+    if (metres > FAR_AWAY) return `Du bist etwa ${niceDistance(metres)} von dieser Strecke entfernt. In London erscheint hier dein Standort.`;
+    return `Am nächsten: ${place.title}, ${niceDistance(metres)}.`
+      + (geo.fix.accuracy > 60 ? ` Der Standort ist gerade ungenau (etwa ${niceDistance(geo.fix.accuracy)}).` : '');
+  });
+  geo.paint = () => {
+    if (!frame.length) return parts.show(null, heading, false);
+    const onMap = Boolean(geo.fix && places.length && nearest().metres <= FAR_AWAY);
+    parts.show(drawMap({ heading, frame, margin: 150, minSpan: 0, lines, spots, fix: onMap ? geo.fix : null,
+      onTap: id => select(id, true) }), heading, onMap);
+  };
+  return parts;
+}
+
+// A page for trying the position at home: two points set on the spot, kept on this device only.
+function renderProbe() {
+  state.list = [];
+  let points = [null, null];
+  try { points = JSON.parse(store('probe', '[null,null]')); } catch (e) { /* start afresh */ }
+  const exact = metres => Math.round(metres) + ' m';
+  const parts = mapFrame(() => {
+    if (geo.note || !geo.fix) return geo.note;
+    return [`Genauigkeit etwa ${exact(geo.fix.accuracy)}`,
+      ...points.map((point, i) => point && `Punkt ${i + 1}: ${exact(metresBetween(geo.fix.at, point))}`)]
+      .filter(Boolean).join('. ') + '.';
+  });
+  const setters = [0, 1].map(i => el('button', { id: 'set' + (i + 1), class: 'act', type: 'button',
+    text: `Punkt ${i + 1} hier setzen`, onclick: () => {
+      points[i] = geo.fix.at;
+      keep('probe', JSON.stringify(points));
+      geo.paint();
+    } }));
+  geo.paint = () => {
+    for (const button of setters) button.disabled = !geo.fix;
+    const spots = points.map((point, i) => point && { id: String(i + 1), at: point, label: 'Punkt ' + (i + 1), title: 'Punkt ' + (i + 1) })
+      .filter(Boolean);
+    const frame = [...spots.map(spot => spot.at), ...(geo.fix ? [geo.fix.at] : [])];
+    if (!frame.length) return parts.show(null, 0, false);
+    const span = Math.max(...frame.map(point => metresBetween(frame[0], point)));
+    parts.show(drawMap({ heading: 0, frame, margin: Math.max(15, span * 0.25), minSpan: 40,
+      lines: { bus: [], walk: [] }, spots, fix: geo.fix }), 0, false); // small enough to stay put: no following
+  };
+  view.replaceChildren(
+    el('div', { class: 'page' },
+      backLink(),
+      el('h1', { text: 'Standort ausprobieren' }),
+      el('p', { text: 'Hier prüfst du zu Hause, ob die Karte deinen Standort findet. Tippe draußen auf „Standort anzeigen“ und setze Punkt 1. Geh ein Stück weiter und setze Punkt 2. Die Karte zeigt beide Punkte und dich im richtigen Maßstab, Norden ist oben.' }),
+      el('p', { class: 'quiet', text: 'Die Punkte bleiben nur auf diesem Gerät.' }),
+      el('div', { class: 'probe' }, setters,
+        el('button', { id: 'clear', class: 'act', type: 'button', text: 'Punkte löschen', onclick: () => {
+          points = [null, null];
+          keep('probe', JSON.stringify(points));
+          geo.paint();
+        } }))),
+    parts.node);
+  geo.paint();
+}
+
 function backLink() {
   return el('a', { class: 'back', href: '#/', text: 'Zur Übersicht' });
 }
@@ -366,16 +641,19 @@ function renderStart() {
     el('section', { id: 'offline', 'aria-live': 'polite', hidden: true }),
     el('footer', { class: 'foot' },
       el('span', { text: 'Stimmen KI-generiert.' }),
-      el('a', { href: '#/bildnachweise', text: 'Bildnachweise' })));
+      el('a', { href: '#/bildnachweise', text: 'Bildnachweise' }),
+      el('a', { href: '#/probe', text: 'Standort ausprobieren' })));
   refreshOffline();
 }
 
-function renderTour(id) {
+function renderTour(id, tab) {
   const tour = state.tours.find(t => t.id === id);
   if (!tour) return renderStart();
   const dir = direction(id);
   const items = orderedItems(tour, dir);
   state.list = items.filter(item => 'place' in item).map(item => item.place);
+  const map = tab === 'karte' ? tourMap(tour, dir, items) : null;
+  const tabLink = (name, text, href) => el('a', { href, 'data-tab': name, text, 'aria-current': (name === 'karte') === Boolean(map) ? 'page' : null });
   view.replaceChildren(
     el('header', { id: 'tourhead' },
       backLink(),
@@ -383,11 +661,19 @@ function renderTour(id) {
       el('p', { class: 'way', text: wayText(tour, dir) }),
       el('button', { id: 'turn', type: 'button', text: 'Richtung wechseln', onclick: () => {
         keep('dir:' + id, dir === 'rueck' ? 'hin' : 'rueck');
-        renderTour(id);
+        renderTour(id, tab);
       } })),
-    el('ol', { id: 'stops' }, items.map(item => ('place' in item
+    el('nav', { id: 'tabs', 'aria-label': 'Ansicht' },
+      tabLink('liste', 'Liste', '#/tour/' + id),
+      tabLink('karte', 'Karte', '#/tour/' + id + '/karte')),
+    map ? map.node : el('ol', { id: 'stops' }, items.map(item => ('place' in item
       ? placeRow(state.byId[item.place], item.side)
       : el('li', { class: 'note', text: item.note })))));
+  if (!map) return;
+  geo.paint();
+  // Travel runs up the screen, so the way in is at the lower end: start there unless the position leads.
+  const first = view.querySelector('g.spot');
+  if (first && !view.querySelector('#me')) first.scrollIntoView({ block: 'center' });
 }
 
 function renderAll() {
@@ -412,21 +698,28 @@ function renderCredits() {
       el('ul', { id: 'credits' }, withPhoto.map(place => el('li', {},
         el('strong', { text: place.title }),
         `${place.credit.author}, ${place.credit.license}, `,
-        el('a', { href: place.credit.url, rel: 'noopener', text: 'Wikimedia Commons' }))))));
+        el('a', { href: place.credit.url, rel: 'noopener', text: 'Wikimedia Commons' })))),
+      el('p', { class: 'quiet' }, 'Karte: © OpenStreetMap-Mitwirkende, ',
+        el('a', { href: 'https://www.openstreetmap.org/copyright', rel: 'noopener', text: 'Lizenz ODbL' }),
+        '. Buslinien: Powered by TfL Open Data. Contains OS data © Crown copyright and database rights 2016 and Geomni UK Map data © and database rights 2019.')));
 }
 
 function route() {
   const parts = location.hash.replace(/^#\/?/, '').split('/');
-  if (parts[0] === 'tour' && parts[1]) renderTour(parts[1]);
+  stopLocating(); // the position is only watched while its map is on screen
+  geo.paint = null;
+  window.scrollTo(0, 0);
+  if (parts[0] === 'tour' && parts[1]) renderTour(parts[1], parts[2]);
   else if (parts[0] === 'alle') renderAll();
   else if (parts[0] === 'bildnachweise') renderCredits();
+  else if (parts[0] === 'probe') renderProbe();
   else renderStart();
-  window.scrollTo(0, 0);
 }
 
 async function init() {
-  const [places, tours, meta] = await Promise.all(
-    ['data/places.json', 'data/tours.json', 'data/meta.json'].map(url => fetch(url).then(r => r.json())));
+  const [places, tours, meta, map] = await Promise.all(
+    ['data/places.json', 'data/tours.json', 'data/meta.json', 'data/map.json'].map(url => fetch(url).then(r => r.json())));
+  state.map = map;
   state.places = places;
   state.byId = Object.fromEntries(places.map(place => [place.id, place]));
   state.tours = tours;
@@ -434,6 +727,13 @@ async function init() {
   setupPlayer();
   setupWorker();
   window.addEventListener('hashchange', route);
+  // A map that follows the position lets go as soon as the user moves it by hand.
+  for (const type of ['wheel', 'touchmove']) {
+    window.addEventListener(type, () => {
+      if (geo.watch !== null && geo.follow) { geo.follow = false; if (geo.paint) geo.paint(); }
+    }, { passive: true });
+  }
+  window.addEventListener('resize', () => { if (geo.paint) geo.paint(); });
   route();
 }
 

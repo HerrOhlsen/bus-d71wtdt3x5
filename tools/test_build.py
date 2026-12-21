@@ -122,6 +122,38 @@ class BuildTest(TempCase):
         self.assertNotIn("__VERSION__", (site / "sw.js").read_text(encoding="utf-8"))
         self.assertIn(info["version"], (site / "sw.js").read_text(encoding="utf-8"))
 
+    def test_places_carry_position_and_map_name(self):
+        site = self.tmp / "site"
+        build.build(FIXTURE, APP, site)
+        places = json.loads((site / "data" / "places.json").read_text(encoding="utf-8"))
+        self.assertEqual((places[0]["lat"], places[0]["lon"]), (51.505, -0.119))
+        self.assertEqual(places[0]["short"], "Ort A")   # no short name given: the title
+        self.assertEqual(places[2]["short"], "C kurz")
+        self.assertIsNone(places[1]["lat"])
+
+    def test_map_is_copied(self):
+        site = self.tmp / "site"
+        build.build(FIXTURE, APP, site)
+        karte = json.loads((site / "data" / "map.json").read_text(encoding="utf-8"))
+        self.assertEqual(karte["labels"][0]["text"], "Testfluss")
+        self.assertIn("eins", karte["tours"])
+
+    def test_without_a_map_file_the_map_is_empty(self):
+        inhalt = self.copy_fixture()
+        (inhalt / "karte.json").unlink()
+        site = self.tmp / "site"
+        build.build(inhalt, APP, site)
+        karte = json.loads((site / "data" / "map.json").read_text(encoding="utf-8"))
+        self.assertEqual(karte, {"water": [], "parks": [], "labels": [], "tours": {}})
+
+    def test_version_changes_when_the_map_changes(self):
+        inhalt = self.copy_fixture()
+        before = build.build(inhalt, APP, self.tmp / "one")["version"]
+        file = inhalt / "karte.json"
+        file.write_text(file.read_text(encoding="utf-8").replace("Testfluss", "Anderer Fluss"), encoding="utf-8")
+        after = build.build(inhalt, APP, self.tmp / "two")["version"]
+        self.assertNotEqual(before, after)
+
     def test_tours_keep_items_and_drop_legs(self):
         site = self.tmp / "site"
         build.build(FIXTURE, APP, site)
