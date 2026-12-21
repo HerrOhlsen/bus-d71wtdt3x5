@@ -3,7 +3,7 @@
 Usage: python3 tools/fotos.py [ortId ...]
 
 For every place whose "photo" in inhalt/orte.json names a Commons file ("commons": "File:..."), writes
-docs/img/<id>.jpg (960 px wide) and docs/img/<id>_k.jpg (192 x 192, cropped around the middle) and
+docs/img/<id>.jpg (at most 960 px wide and 1280 px high) and docs/img/<id>_k.jpg (192 x 192, cropped around the middle, or the top or bottom with photo.focus) and
 fills in author, license and url. Only freely licensed pictures are accepted.
 """
 import argparse
@@ -13,6 +13,8 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -21,6 +23,8 @@ ROOT = Path(__file__).resolve().parent.parent
 API = ("https://commons.wikimedia.org/w/api.php?action=query&prop=imageinfo&iiprop=url|extmetadata"
        "&iiurlwidth=960&format=json&titles=")
 USER_AGENT = "busguide-build/1.0"
+ATTEMPTS = 5     # per address, when Commons answers "too many requests"
+PAUSE = 2.0      # seconds before every request: Commons throttles quick series
 NO_AUTHOR_NEEDED = re.compile(r"CC0( 1\.0)?|Public domain")
 ATTRIBUTION = re.compile(r"CC BY(-SA)?( \d(\.\d)?)?( [A-Za-z-]+)*")
 
@@ -31,7 +35,12 @@ class PhotoError(Exception):
 
 def clean_artist(markup: str) -> str:
     """The author's name without the HTML that Commons wraps around it."""
-    return " ".join(html.unescape(re.sub(r"<[^>]+>", "", markup)).split())
+    name = " ".join(html.unescape(re.sub(r"<[^>]+>", "", markup)).split())
+    moved = re.fullmatch(r"The original uploader was (.+?) at .+ Wikipedia\.?", name)
+    if moved:
+        name = moved.group(1)
+    name = re.sub(r"^user:\s*", "", name, flags=re.IGNORECASE)
+    return re.sub(r"\s+,", ",", name)
 
 
 def license_ok(name: str) -> bool:
@@ -59,8 +68,39 @@ def credit(answer: dict) -> dict:
 
 
 def _get(url: str) -> bytes:
+    """Fetches one address politely: a pause before each request, a longer wait after a 429."""
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    return urllib.request.urlopen(request, timeout=60).read()
+    for attempt in range(ATTEMPTS):
+        time.sleep(PAUSE)
+        try:
+            return urllib.request.urlopen(request, timeout=60).read()
+        except urllib.error.HTTPError as err:
+            if err.code != 429:
+                raise
+            asked = (err.headers or {}).get("Retry-After", "")
+            time.sleep(int(asked) if asked.isdigit() else 40 * (attempt + 1))
+    raise PhotoError(f"Commons lässt gerade keine Abrufe zu: {url}")
+
+
+FOCUS = {None: "", "mitte": "", "oben": ":(iw-192)/2:0", "unten": ":(iw-192)/2:ih-192"}
+
+
+def thumb_look(focus) -> str:
+    """The ffmpeg filter for the 192 x 192 thumbnail. A tower keeps its top with focus "oben"."""
+    if focus not in FOCUS:
+        raise PhotoError(f"Unbekannter Bildausschnitt: {focus} (erlaubt: oben, mitte, unten)")
+    return "scale=192:192:force_original_aspect_ratio=increase,crop=192:192" + FOCUS[focus]
+
+
+# At most 960 wide and 1280 high, never larger than the original.
+BIG_LOOK = "scale=w='min(960,iw)':h='min(1280,ih)':force_original_aspect_ratio=decrease:force_divisible_by=2"
+
+
+def write_sizes(source: Path, target: Path, pid: str, focus) -> None:
+    """Writes <pid>.jpg (the picture in the list) and <pid>_k.jpg (the thumbnail) into target."""
+    for name, look in ((f"{pid}.jpg", BIG_LOOK), (f"{pid}_k.jpg", thumb_look(focus))):
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(source), "-vf", look, "-frames:v", "1",
+                        "-q:v", "4", str(target / name)], check=True)
 
 
 def fetch(place: dict, site: Path) -> dict:
@@ -72,10 +112,7 @@ def fetch(place: dict, site: Path) -> dict:
     with tempfile.TemporaryDirectory() as tmp:
         source = Path(tmp) / "source"
         source.write_bytes(_get(found.pop("download")))
-        for name, look in ((f"{place['id']}.jpg", "scale=960:-2"),
-                           (f"{place['id']}_k.jpg", "scale=192:192:force_original_aspect_ratio=increase,crop=192:192")):
-            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(source), "-vf", look, "-frames:v", "1",
-                            "-q:v", "4", str(target / name)], check=True)
+        write_sizes(source, target, place["id"], place["photo"].get("focus"))
     return found
 
 

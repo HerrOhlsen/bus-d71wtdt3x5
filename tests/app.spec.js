@@ -113,3 +113,25 @@ test('Beim Richtungswechsel bleibt der Einstieg oben', async ({ page }) => {
   await expect(page.locator('#stops > li[data-place] .title')).toHaveText(['Ort B', 'Ort C']);
   await expect(page.locator('li[data-place="c"] .side')).toHaveText('rechts schauen');
 });
+
+test('Ein hohes Foto wird ganz gezeigt und nicht in der Mitte beschnitten', async ({ page }) => {
+  await page.goto('/#/tour/eins');
+  await page.click('li[data-place="c"] .rowhead');
+  const photo = page.locator('li[data-place="c"] .detail img.photo');
+  await expect.poll(() => photo.evaluate(img => img.complete && img.naturalHeight)).toBe(1920);
+  const look = await photo.evaluate(img => {
+    const box = img.getBoundingClientRect();
+    return { height: box.height, fit: getComputedStyle(img).objectFit, screen: innerHeight };
+  });
+  expect(look.fit).toBe('contain');
+  expect(look.height).toBeLessThanOrEqual(look.screen * 0.62 + 1); // the text below stays in reach
+});
+
+test('Ein Querformat-Foto füllt die Breite in seinem eigenen Seitenverhältnis', async ({ page }) => {
+  await page.goto('/#/tour/eins');
+  await page.click('li[data-place="a"] .rowhead');
+  const photo = page.locator('li[data-place="a"] .detail img.photo');
+  await expect.poll(() => photo.evaluate(img => img.complete && img.naturalWidth)).toBe(960);
+  const box = await photo.boundingBox();
+  expect(Math.abs(box.width / box.height - 1.5)).toBeLessThan(0.02);
+});
