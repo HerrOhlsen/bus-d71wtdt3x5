@@ -68,7 +68,8 @@ li.heard .state{color:var(--blind)}
 li.note{background:var(--blind);color:var(--ground);font-weight:600;padding:.7rem var(--pad);line-height:1.35}
 
 .detail{padding:0 0 1.2rem;background:var(--raised)}
-.photo{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;background:var(--seam)}
+/* Each photo in its own shape: a tower or a column must not lose its top. */
+.photo{display:block;width:100%;height:auto;max-height:62vh;object-fit:contain;background:var(--seam)}
 .detail p{margin:.85rem var(--pad) 0;max-width:34rem}
 .detail .credit{color:var(--soft);font-size:.85rem}
 

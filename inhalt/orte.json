@@ -27,7 +27,12 @@
    "https://www.patrickcomerford.com/2022/10/savoy-court-has-its-own-rules-but-is-it.html",
    "https://api.parliament.uk/historic-hansard/lords/1963/apr/30/strand-traffic-control"
   ],
-  "photo": null
+  "photo": {
+   "commons": "File:Savoy Court in Strand London.. (16310406416).jpg",
+   "author": "Loco Steve from Bromley, UK",
+   "license": "CC BY-SA 2.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Savoy_Court_in_Strand_London.._(16310406416).jpg"
+  }
  },
  {
   "id": "charing",
@@ -44,7 +49,13 @@
    "http://www.bbc.co.uk/london/content/articles/2005/08/15/charingcross_feature.shtml",
    "https://en.wikipedia.org/wiki/Equestrian_statue_of_Charles_I"
   ],
-  "photo": null
+  "photo": {
+   "commons": "File:Charing Cross Memorial 2 (5822150986).jpg",
+   "focus": "oben",
+   "author": "Tony Hisgett from Birmingham, UK",
+   "license": "CC BY 2.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Charing_Cross_Memorial_2_(5822150986).jpg"
+  }
  },
  {
   "id": "trafalgar",
@@ -62,7 +73,13 @@
    "https://en.wikipedia.org/wiki/Trafalgar_Square",
    "https://www.theartnewspaper.com/2026/09/10/a-tribute-to-everyday-women-tschabalala-selfs-fourth-plinth-commission-unveiled-in-london"
   ],
-  "photo": null
+  "photo": {
+   "commons": "File:Nelson's Column, Trafalgar Square, London.JPG",
+   "focus": "oben",
+   "author": "Beata May",
+   "license": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Nelson%27s_Column,_Trafalgar_Square,_London.JPG"
+  }
  },
  {
   "id": "piccircus",
@@ -76,7 +93,13 @@
    "https://britishlistedbuildings.co.uk/101265625-shaftesbury-memorial-fountain-eros-st-jamess-ward",
    "https://en.wikipedia.org/wiki/Shaftesbury_Memorial_Fountain"
   ],
-  "photo": null
+  "photo": {
+   "commons": "File:Fuente Eros, Piccadilly Circus, Londres, Inglaterra, 2014-08-11, DD 159.JPG",
+   "focus": "oben",
+   "author": "Diego Delso",
+   "license": "CC BY-SA 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Fuente_Eros,_Piccadilly_Circus,_Londres,_Inglaterra,_2014-08-11,_DD_159.JPG"
+  }
  },
  {
   "id": "piccadilly",
@@ -94,7 +117,12 @@
    "https://en.wikipedia.org/wiki/Piccadilly",
    "https://en.wikipedia.org/wiki/Piccadilly_Circus"
   ],
-  "photo": null
+  "photo": {
+   "commons": "File:Fortnum and Mason.jpg",
+   "author": "Tony Hisgett from Birmingham, UK",
+   "license": "CC BY 2.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Fortnum_and_Mason.jpg"
+  }
  },
  {
   "id": "greenpark",
@@ -112,7 +140,12 @@
    "https://www.royalparks.org.uk/visit/parks/green-park",
    "https://royalparks.org.uk/visit/parks/green-park/faqs"
   ],
-  "photo": null
+  "photo": {
+   "commons": "File:2024-04-30 Green Park, London 1.jpg",
+   "author": "Maxim75",
+   "license": "CC BY 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:2024-04-30_Green_Park,_London_1.jpg"
+  }
  },
  {
   "id": "hpc",
@@ -130,7 +163,12 @@
    "https://www.english-heritage.org.uk/visit/places/apsley-house/history/",
    "https://www.english-heritage.org.uk/visit/places/apsley-house/"
   ],
-  "photo": null
+  "photo": {
+   "commons": "File:Arco de Wellington, Hyde Park.jpg",
+   "author": "Canaan",
+   "license": "CC BY-SA 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Arco_de_Wellington,_Hyde_Park.jpg"
+  }
  },
  {
   "id": "harrods",
@@ -144,7 +182,12 @@
    "https://www.gracesguide.co.uk/Harrods",
    "https://historicengland.org.uk/listing/the-list/list-entry/1294346"
   ],
-  "photo": null
+  "photo": {
+   "commons": "File:Harrods (London).jpg",
+   "author": "Sokkk y",
+   "license": "Public domain",
+   "url": "https://commons.wikimedia.org/wiki/File:Harrods_(London).jpg"
+  }
  },
  {
   "id": "kaserne",
@@ -160,7 +203,12 @@
    "https://www.householddivision.org.uk/king-life-guard",
    "https://householdcavalrymuseum.co.uk/event/the-kings-life-guard/"
   ],
-  "photo": null
+  "photo": {
+   "commons": "File:Hyde Park Barracks tower 2026-09-18.jpg",
+   "author": "Matt Brown",
+   "license": "CC BY 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Hyde_Park_Barracks_tower_2026-09-18.jpg"
+  }
  },
  {
   "id": "hydepark",
@@ -176,7 +224,12 @@
    "https://www.royalparks.org.uk/visit/parks/hyde-park/history",
    "https://www.royalparks.org.uk/visit/parks/hyde-park"
   ],
-  "photo": null
+  "photo": {
+   "commons": "File:Serpentine Lake.jpg",
+   "author": "Jamie101",
+   "license": "CC BY-SA 2.5",
+   "url": "https://commons.wikimedia.org/wiki/File:Serpentine_Lake.jpg"
+  }
  },
  {
   "id": "albert",
@@ -193,7 +246,12 @@
    "https://en.wikipedia.org/wiki/Albertopolis",
    "https://www.british-history.ac.uk/node/40139"
   ],
-  "photo": null
+  "photo": {
+   "commons": "File:Albert memorial and royal albert hall.jpg",
+   "author": "ChrisO",
+   "license": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Albert_memorial_and_royal_albert_hall.jpg"
+  }
  },
  {
   "id": "kensington",
@@ -208,7 +266,12 @@
    "https://www.royal.uk/royal-residences-buckingham-palace",
    "https://en.wikipedia.org/wiki/Peter_Pan_statue_in_Kensington_Gardens"
   ],
-  "photo": null
+  "photo": {
+   "commons": "File:Kensington Palace 2022.jpg",
+   "author": "Ricardalovesmonuments",
+   "license": "CC BY-SA 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Kensington_Palace_2022.jpg"
+  }
  },
  {
   "id": "t2-start",
@@ -232,7 +295,12 @@
    "https://www.londoneye.com/our-company/blog/london-eye-facts/",
    "https://en.wikipedia.org/wiki/London_Eye"
   ],
-  "photo": null
+  "photo": {
+   "commons": "File:The London Eye seen from Westminster Bridge, 2024.jpg",
+   "author": "Hotolmo22",
+   "license": "CC0",
+   "url": "https://commons.wikimedia.org/wiki/File:The_London_Eye_seen_from_Westminster_Bridge,_2024.jpg"
+  }
  },
  {
   "id": "bigben",
@@ -246,7 +314,13 @@
    "https://en.wikipedia.org/wiki/Big_Ben",
    "https://en.wikipedia.org/wiki/Palace_of_Westminster"
   ],
-  "photo": null
+  "photo": {
+   "commons": "File:Elizabeth Tower and the north front of the Palace of Westminster, London.jpg",
+   "focus": "oben",
+   "author": "Christian David",
+   "license": "CC BY-SA 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Elizabeth_Tower_and_the_north_front_of_the_Palace_of_Westminster,_London.jpg"
+  }
  },
  {
   "id": "parliament",
@@ -261,7 +335,12 @@
    "https://www.hansardsociety.org.uk/blog/the-state-opening-of-parliament-history-tradition-and-what-to-expect",
    "https://en.wikipedia.org/wiki/Palace_of_Westminster"
   ],
-  "photo": null
+  "photo": {
+   "commons": "File:Palace of Westminster as seen from Westminster Bridge.jpg",
+   "author": "ThatsTheBoss",
+   "license": "CC0",
+   "url": "https://commons.wikimedia.org/wiki/File:Palace_of_Westminster_as_seen_from_Westminster_Bridge.jpg"
+  }
  },
  {
   "id": "abbey",
@@ -277,7 +356,13 @@
    "https://en.wikipedia.org/wiki/Stephen_Hawking",
    "https://www.pbs.org/newshour/world/stephen-hawkings-ashes-to-be-buried-in-westminster-abbey"
   ],
-  "photo": null
+  "photo": {
+   "commons": "File:Westminster Abbey, Westminster.jpg",
+   "focus": "oben",
+   "author": "Antiquary",
+   "license": "CC BY 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Westminster_Abbey,_Westminster.jpg"
+  }
  },
  {
   "id": "downing",
@@ -298,7 +383,12 @@
    "https://en.wikipedia.org/wiki/Downing_Street",
    "https://en.wikipedia.org/wiki/The_Cenotaph,_Whitehall"
   ],
-  "photo": null
+  "photo": {
+   "commons": "File:Downing Street gates.jpg",
+   "author": "Garry Knight",
+   "license": "CC BY 2.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Downing_Street_gates.jpg"
+  }
  },
  {
   "id": "horseguards",
@@ -314,7 +404,12 @@
    "https://thefield.co.uk/country-house/queens-horses-black-beauties-knightsbridge-31908",
    "https://en.wikipedia.org/wiki/Horse_Guards_(building"
   ],
-  "photo": null
+  "photo": {
+   "commons": "File:Changing of the Horse Guards.jpg",
+   "author": "Tristan Surtel",
+   "license": "CC BY-SA 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Changing_of_the_Horse_Guards.jpg"
+  }
  },
  {
   "id": "courts",
@@ -328,7 +423,12 @@
    "https://en.wikipedia.org/wiki/Oranges_and_Lemons",
    "https://en.wikipedia.org/wiki/Royal_Courts_of_Justice"
   ],
-  "photo": null
+  "photo": {
+   "commons": "File:View of the Royal Courts of Justice from the Strand ^6 - geograph.org.uk - 5164661.jpg",
+   "author": "Robert Lamb",
+   "license": "CC BY-SA 2.0",
+   "url": "https://commons.wikimedia.org/wiki/File:View_of_the_Royal_Courts_of_Justice_from_the_Strand_%5E6_-_geograph.org.uk_-_5164661.jpg"
+  }
  },
  {
   "id": "fleet",
@@ -346,7 +446,12 @@
    "https://en.wikipedia.org/wiki/Temple_Bar,_London",
    "https://en.wikipedia.org/wiki/City_of_London"
   ],
-  "photo": null
+  "photo": {
+   "commons": "File:View of the Temple Bar Memorial from Fleet Street - geograph.org.uk - 5164671.jpg",
+   "author": "Robert Lamb",
+   "license": "CC BY-SA 2.0",
+   "url": "https://commons.wikimedia.org/wiki/File:View_of_the_Temple_Bar_Memorial_from_Fleet_Street_-_geograph.org.uk_-_5164671.jpg"
+  }
  },
  {
   "id": "stpauls",
@@ -361,7 +466,12 @@
    "https://londonmuseum.org.uk/collections/london-stories/a-history-of-st-pauls-cathedral",
    "https://www.stpauls.co.uk/node/104"
   ],
-  "photo": null
+  "photo": {
+   "commons": "File:Looking up Ludgate Hill to St Paul's Cathedral - geograph.org.uk - 2198251.jpg",
+   "author": "Steve Daniels",
+   "license": "CC BY-SA 2.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Looking_up_Ludgate_Hill_to_St_Paul%27s_Cathedral_-_geograph.org.uk_-_2198251.jpg"
+  }
  },
  {
   "id": "londonstone",
@@ -374,7 +484,12 @@
    "https://www.londonmuseum.org.uk/blog/london-stone-in-seven-strange-myths/",
    "https://en.wikipedia.org/wiki/London_Stone"
   ],
-  "photo": null
+  "photo": {
+   "commons": "File:The location of London Stone (111 Cannon Street) - geograph.org.uk - 6682334.jpg",
+   "author": "Roger Jones",
+   "license": "CC BY-SA 2.0",
+   "url": "https://commons.wikimedia.org/wiki/File:The_location_of_London_Stone_(111_Cannon_Street)_-_geograph.org.uk_-_6682334.jpg"
+  }
  },
  {
   "id": "monument",
@@ -389,7 +504,12 @@
    "https://en.wikipedia.org/wiki/Great_Fire_of_London",
    "https://www.historic-uk.com/HistoryUK/HistoryofEngland/The-Great-Fire-of-London/"
   ],
-  "photo": null
+  "photo": {
+   "commons": "File:View of the Monument from Fish Street Hill - geograph.org.uk - 4586241.jpg",
+   "author": "Robert Lamb",
+   "license": "CC BY-SA 2.0",
+   "url": "https://commons.wikimedia.org/wiki/File:View_of_the_Monument_from_Fish_Street_Hill_-_geograph.org.uk_-_4586241.jpg"
+  }
  },
  {
   "id": "skyline",
@@ -409,7 +529,13 @@
    "https://en.wikipedia.org/wiki/122_Leadenhall_Street",
    "https://en.wikipedia.org/wiki/The_Shard"
   ],
-  "photo": null
+  "photo": {
+   "commons": "File:20 Fenchurch Street above buildings in Eastcheap - geograph.org.uk - 4907012.jpg",
+   "focus": "oben",
+   "author": "David Martin",
+   "license": "CC BY-SA 2.0",
+   "url": "https://commons.wikimedia.org/wiki/File:20_Fenchurch_Street_above_buildings_in_Eastcheap_-_geograph.org.uk_-_4907012.jpg"
+  }
  },
  {
   "id": "tower",
@@ -428,7 +554,12 @@
    "https://www.nationalgeographic.com/history/history-magazine/article/the-tower-of-london-has-terrified-people-for-nearly-1000-years",
    "https://en.wikipedia.org/wiki/Yeoman_Warders"
   ],
-  "photo": null
+  "photo": {
+   "commons": "File:Tower of London viewed from Tower Hill.jpg",
+   "author": "APK",
+   "license": "CC BY 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Tower_of_London_viewed_from_Tower_Hill.jpg"
+  }
  },
  {
   "id": "towerbridge",
@@ -444,6 +575,11 @@
    "https://www.towerbridge.org.uk/stories/bus-jump",
    "https://en.wikipedia.org/wiki/Albert_Gunter"
   ],
-  "photo": null
+  "photo": {
+   "commons": "File:Tower Bridge from the north bank - geograph.org.uk - 2280455.jpg",
+   "author": "Stephen Craven",
+   "license": "CC BY-SA 2.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Tower_Bridge_from_the_north_bank_-_geograph.org.uk_-_2280455.jpg"
+  }
  }
 ]

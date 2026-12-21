@@ -1,7 +1,7 @@
 // Offline-first service worker. The app shell is cached on install and replaced as a whole when a new
 // version is published. Clips and photos are saved by the page (saveAll in app.js) under their full
 // address including the content hash, so a re-recorded clip never plays from a stale copy.
-const VERSION = "3642cb3271b0";
+const VERSION = "a3f41750ce9d";
 const SHELL_CACHE = "shell-" + VERSION;
 const MEDIA_CACHE = "media-v1";
 const SHELL = [
