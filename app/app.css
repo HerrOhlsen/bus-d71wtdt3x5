@@ -1,0 +1,96 @@
+/* Look: a bus destination blind. Black ground, yellow and white lettering, straight edges, hairlines. */
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-style:normal;font-display:swap;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:400;font-style:normal;font-display:swap;src:url(fonts/barlow-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:600;font-style:normal;font-display:swap;src:url(fonts/barlow-latin-600-normal.woff2) format("woff2")}
+
+:root{
+  --ground:#101112;
+  --raised:#1d1f22;
+  --ink:#f4f1e8;
+  --blind:#ffd21f;
+  --soft:#b9b6ad;
+  --seam:#2c2e31;
+  --display:"Barlow Condensed","Arial Narrow",sans-serif;
+  --text:"Barlow",system-ui,sans-serif;
+  --pad:1.1rem;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ground);color:var(--ink);font:400 1.0625rem/1.5 var(--text)}
+#view{max-width:38rem;margin:0 auto;padding-bottom:calc(11rem + env(safe-area-inset-bottom))}
+a{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit}
+:focus-visible{outline:3px solid var(--blind);outline-offset:-3px}
+[hidden]{display:none !important}
+
+/* Start: the page title, then one blind per tour */
+.top{padding:1.6rem var(--pad) 1.1rem}
+h1{font:700 2.5rem/1 var(--display);margin:0;letter-spacing:.005em}
+.top p{margin:.5rem 0 0;color:var(--soft)}
+.blinds{list-style:none;margin:0;padding:0;border-top:1px solid var(--seam)}
+.blinds a{display:block;padding:1.05rem var(--pad) 1.15rem;border-bottom:1px solid var(--seam);text-decoration:none}
+.blinds a:active{background:var(--raised)}
+.badge{display:block;font:700 2.9rem/1 var(--display);color:var(--blind);letter-spacing:.01em}
+.blinds .name{display:block;font:700 1.45rem/1.15 var(--display);margin-top:.3rem}
+.blinds .way{display:block;color:var(--soft);margin-top:.15rem}
+
+/* Offline box */
+#offline{padding:1.1rem var(--pad) 1.2rem;border-bottom:1px solid var(--seam)}
+#offline p{margin:0}
+#offline[data-state="fertig"] p{color:var(--blind);font-weight:600}
+#offline progress{display:block;width:100%;height:.5rem;margin-top:.8rem;accent-color:var(--blind)}
+.act{display:inline-block;margin-top:.8rem;padding:.7rem 1.1rem;min-height:3rem;border:2px solid var(--ink);font-weight:600}
+.act:active{background:var(--ink);color:var(--ground)}
+.act:disabled{opacity:.5}
+.foot{padding:1.1rem var(--pad);color:var(--soft);font-size:.95rem;display:flex;gap:1.5rem;flex-wrap:wrap}
+
+/* Tour head */
+#tourhead{padding:.9rem var(--pad) 1rem;border-bottom:1px solid var(--seam)}
+.back{display:inline-block;padding:.5rem 0;min-height:2.75rem;color:var(--soft);text-decoration:none}
+#tourhead .badge{font-size:2.6rem}
+#tourhead .way{margin:.25rem 0 0;color:var(--soft)}
+#turn{margin-top:.75rem;padding:.55rem .9rem;min-height:2.75rem;border:1px solid #6d6f73;font-weight:600}
+#turn:active{background:var(--raised)}
+
+/* The list of places */
+#stops{list-style:none;margin:0;padding:0}
+#stops > li{border-bottom:1px solid var(--seam)}
+.rowhead{display:flex;gap:.85rem;align-items:center;width:100%;min-height:4.6rem;padding:.6rem var(--pad)}
+.thumb{width:3.5rem;height:3.5rem;flex:0 0 auto;object-fit:cover;background:var(--seam);display:block}
+.what{flex:1 1 auto;min-width:0}
+.title{display:block;font:700 1.3rem/1.15 var(--display);letter-spacing:.005em}
+.side{display:block;color:var(--blind);font-size:.98rem;margin-top:.1rem}
+.info{flex:0 0 auto;text-align:right;color:var(--soft);font-size:.95rem;line-height:1.3}
+.info span{display:block}
+li.current > .rowhead{background:var(--raised)}
+li.pending .title{color:var(--soft)}
+li.note{background:var(--blind);color:var(--ground);font-weight:600;padding:.7rem var(--pad);line-height:1.35}
+
+.detail{padding:0 0 1.2rem;background:var(--raised)}
+.photo{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;background:var(--seam)}
+.detail p{margin:.85rem var(--pad) 0;max-width:34rem}
+.detail .credit{color:var(--soft);font-size:.85rem}
+
+/* Photo credits */
+.page{padding:.9rem var(--pad) 2rem}
+.page h1{font-size:2rem;margin-top:.4rem}
+#credits{list-style:none;margin:1rem 0 0;padding:0}
+#credits li{padding:.7rem 0;border-top:1px solid var(--seam);color:var(--soft)}
+#credits strong{display:block;color:var(--ink);font:700 1.15rem/1.2 var(--display)}
+
+/* Player, fixed to the bottom edge */
+#player{position:fixed;left:0;right:0;bottom:0;background:var(--ground);border-top:1px solid #6d6f73;padding:.75rem var(--pad) calc(.8rem + env(safe-area-inset-bottom))}
+#player .inner{max-width:calc(38rem - 2 * var(--pad));margin:0 auto}
+#now{font:700 1.25rem/1.2 var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scrub{display:flex;align-items:center;gap:.8rem;margin-top:.35rem}
+#seek{flex:1 1 auto;min-width:0;height:2rem;margin:0;accent-color:var(--blind)}
+#time{color:var(--soft);font-size:.9rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ctl{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-top:.2rem}
+.ctl button{min-height:3rem;padding:.5rem .2rem;font-weight:600}
+#play{padding:.5rem 1.6rem;border:2px solid var(--blind);color:var(--blind);min-width:8.2rem;text-align:center;font:700 1.3rem/1 var(--display)}
+#play:active{background:var(--blind);color:var(--ground)}
+.ctl button:disabled{color:#6d6f73}
+
+@media (prefers-reduced-motion:no-preference){
+  .rowhead,.blinds a{transition:background-color .12s}
+}
