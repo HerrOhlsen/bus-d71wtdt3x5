@@ -19,8 +19,8 @@ const state = {
 };
 
 const MEDIA_CACHE = 'busguide-media-v1'; // the same name as in sw.js
-// The offline box on the start page: leer, teilweise, fertig, fehler or ohne; null until checked.
-const offline = { state: null, saved: 0, total: 0, busy: false };
+// The offline box on the start page: leer, teilweise, fertig, fehler, voll or ohne; null until checked.
+const offline = { state: null, saved: 0, total: 0, busy: false, full: false };
 let worker = null; // promise of the active service worker; stays null where the browser has none
 
 const HEARD_SHARE = 0.8; // a place counts as heard once this share of its clip has played
@@ -33,6 +33,7 @@ const nowLabel = document.getElementById('now');
 const seek = document.getElementById('seek');
 const timeLabel = document.getElementById('time');
 const playButton = document.getElementById('play');
+const trouble = document.getElementById('trouble');
 let scrubbing = false;
 
 function el(tag, attrs, ...children) {
@@ -171,6 +172,7 @@ function select(placeId, autoplay) {
   if (!place || !place.audio) return;
   if (state.current !== placeId) {
     state.current = placeId;
+    trouble.hidden = true;
     audio.src = place.audio;
     nowLabel.textContent = place.title;
     player.hidden = false;
@@ -213,6 +215,13 @@ function setupPlayer() {
   audio.addEventListener('play', () => { playButton.textContent = 'Pause'; });
   audio.addEventListener('pause', () => { playButton.textContent = 'Abspielen'; });
   audio.addEventListener('ended', () => { playButton.textContent = 'Abspielen'; });
+  audio.addEventListener('playing', () => { trouble.hidden = true; });
+  // A clip that was never saved cannot load without a network: say so instead of staying silent.
+  audio.addEventListener('error', () => {
+    playButton.textContent = 'Abspielen';
+    trouble.textContent = 'Diese Aufnahme ist nicht gespeichert. Ohne Internet lässt sie sich nicht abspielen.';
+    trouble.hidden = false;
+  });
   for (const type of ['timeupdate', 'seeked', 'loadedmetadata', 'durationchange']) audio.addEventListener(type, showTime);
   audio.addEventListener('timeupdate', () => {
     const length = clipLength();
@@ -274,6 +283,10 @@ async function saveAll() {
       renderOffline();
     } catch (e) {
       failed += 1;
+      if (e && e.name === 'QuotaExceededError') { // the device is full: more attempts cannot help
+        offline.full = true;
+        break;
+      }
     }
   }
   return failed === 0;
@@ -283,6 +296,7 @@ async function startSaving() {
   if (offline.busy) return;
   offline.busy = true;
   offline.state = 'teilweise';
+  offline.full = false;
   renderOffline();
   let complete = false;
   try {
@@ -292,7 +306,7 @@ async function startSaving() {
   }
   offline.busy = false;
   if (!complete) {
-    offline.state = 'fehler';
+    offline.state = offline.full ? 'voll' : 'fehler';
     renderOffline();
     return;
   }
@@ -327,9 +341,10 @@ function renderOffline() {
     teilweise: `${offline.saved} von ${offline.total} gespeichert.`,
     fertig: 'Alles gespeichert. Die App läuft jetzt ohne Internet.',
     fehler: 'Das Speichern ist abgebrochen. Ist das WLAN weg?',
+    voll: 'Das Speichern ist abgebrochen. Der Speicher des Handys ist voll.',
     ohne: 'Dieser Browser kann nicht offline speichern.',
   };
-  const labels = { leer: 'Jetzt speichern', teilweise: 'Weiter speichern', fehler: 'Nochmal versuchen' };
+  const labels = { leer: 'Jetzt speichern', teilweise: 'Weiter speichern', fehler: 'Nochmal versuchen', voll: 'Nochmal versuchen' };
   section.dataset.state = offline.state;
   section.hidden = false;
   const parts = [el('p', { text: texts[offline.state] })];
@@ -733,7 +748,8 @@ async function init() {
   window.addEventListener('hashchange', route);
   // A map that follows the position lets go as soon as the user moves it by hand.
   for (const type of ['wheel', 'touchmove']) {
-    window.addEventListener(type, () => {
+    window.addEventListener(type, event => {
+      if (event.target instanceof Element && event.target.closest('#player')) return; // the slider is not the map
       if (geo.watch !== null && geo.follow) { geo.follow = false; if (geo.paint) geo.paint(); }
     }, { passive: true });
   }
