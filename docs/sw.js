@@ -1,7 +1,7 @@
 // Offline-first service worker. The app shell is cached on install and replaced as a whole when a new
 // version is published. Clips and photos are saved by the page (saveAll in app.js) under their full
 // address including the content hash, so a re-recorded clip never plays from a stale copy.
-const VERSION = "fd63690635ab";
+const VERSION = "a578bdec8dc7";
 // All apps of one GitHub Pages account share one origin and with it one cache storage. So every cache of
 // this app carries its prefix, and only caches with this prefix are ever deleted here.
 const PREFIX = "busguide-";
