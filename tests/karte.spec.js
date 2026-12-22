@@ -254,3 +254,18 @@ test('Standort ausprobieren: die Knöpfe bleiben sichtbar, wenn der Standort ers
   await expect(page.locator('#set1')).toBeInViewport();
   await expect(page.locator('h1')).toBeInViewport();
 });
+
+test('Am Zeitregler ziehen lässt die Karte weiter mitlaufen, die Karte selbst verschieben nicht', async ({ page, context }) => {
+  await openMap(page, context, NEAR_C);
+  await page.click('g.spot[data-place="a"]'); // brings up the player with its slider
+  await page.click('#locate');
+  await expect(page.locator('#me')).toBeVisible();
+  await page.locator('#seek').dispatchEvent('touchmove');
+  await context.setGeolocation({ ...A, accuracy: 10 });
+  await expect(page.locator('#where')).toHaveText(/Ort A/);
+  await expect(page.locator('#tome')).toBeHidden();
+  await page.locator('#map').dispatchEvent('touchmove');
+  await context.setGeolocation(NEAR_C);
+  await expect(page.locator('#where')).toHaveText(/Ort C/);
+  await expect(page.locator('#tome')).toBeVisible();
+});

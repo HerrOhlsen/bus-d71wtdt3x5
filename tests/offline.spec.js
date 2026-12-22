@@ -237,3 +237,31 @@ test('Der Offline-Speicher anderer Apps unter derselben Adresse bleibt unberühr
     rebuild();
   }
 });
+
+test('Speicher des Geräts voll: die Meldung nennt den Speicher, nicht das WLAN', async ({ page }) => {
+  // A full device cannot be produced in a test, so the browser's refusal is handed in.
+  await page.addInitScript(() => {
+    Cache.prototype.put = () => Promise.reject(new DOMException('voll', 'QuotaExceededError'));
+  });
+  await page.goto('/');
+  await page.click('#save');
+  await expect(box(page)).toHaveAttribute('data-state', 'voll');
+  await expect(box(page).locator('p')).toHaveText('Das Speichern ist abgebrochen. Der Speicher des Handys ist voll.');
+  await expect(page.locator('#save')).toHaveText('Nochmal versuchen');
+});
+
+test('Nicht gespeicherte Aufnahme ohne Netz: Hinweis statt stummem Player', async ({ page, context }) => {
+  await page.goto('/#/tour/eins');
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
+  await expect(page.locator('#trouble')).toBeHidden();
+  await withoutNetwork(context, async () => {
+    await page.click('li[data-place="a"] .rowhead');
+    await expect(page.locator('#trouble')).toHaveText('Diese Aufnahme ist nicht gespeichert. Ohne Internet lässt sie sich nicht abspielen.');
+    await expect(page.locator('#play')).toHaveText('Abspielen');
+  });
+  await page.click('li[data-place="c"] .rowhead'); // back online: the next place plays, the note goes
+  await expect.poll(() => page.evaluate(() => document.getElementById('audio').paused)).toBe(false);
+  await expect(page.locator('#trouble')).toBeHidden();
+  await expect(page.locator('#play')).toHaveText('Pause');
+});
