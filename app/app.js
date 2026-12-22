@@ -56,9 +56,13 @@ function clock(seconds) {
   return Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0');
 }
 
+// All apps of this GitHub Pages account share one origin and with it one localStorage,
+// so every key of this app carries its prefix.
+const KEY = 'busguide:';
+
 function store(key, fallback) {
   try {
-    const raw = localStorage.getItem(key);
+    const raw = localStorage.getItem(KEY + key);
     return raw === null ? fallback : raw;
   } catch (e) {
     return fallback; // storage can be blocked in private mode
@@ -66,7 +70,7 @@ function store(key, fallback) {
 }
 
 function keep(key, value) {
-  try { localStorage.setItem(key, value); } catch (e) { /* not fatal */ }
+  try { localStorage.setItem(KEY + key, value); } catch (e) { /* not fatal */ }
 }
 
 function direction(tourId) {

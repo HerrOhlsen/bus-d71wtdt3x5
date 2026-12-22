@@ -135,3 +135,10 @@ test('Ein Querformat-Foto füllt die Breite in seinem eigenen Seitenverhältnis'
   const box = await photo.boundingBox();
   expect(Math.abs(box.width / box.height - 1.5)).toBeLessThan(0.02);
 });
+
+test('Einstellungen liegen unter eigenem Namen, weil sich alle Apps der Adresse einen Speicher teilen', async ({ page }) => {
+  await page.goto('/#/tour/eins');
+  await page.click('#turn');
+  const keys = await page.evaluate(() => Object.keys(localStorage));
+  expect(keys).toEqual(['busguide:dir:eins']);
+});

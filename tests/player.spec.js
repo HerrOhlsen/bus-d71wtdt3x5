@@ -63,6 +63,8 @@ test('Am Ende spielt nichts von selbst weiter', async ({ page }) => {
 });
 
 test('Gehört ab 80 Prozent, auch in der anderen Tour sichtbar', async ({ page }) => {
+  // The museum app lives under the same origin and keeps its own list under the plain name "heard".
+  await page.addInitScript(() => { if (!localStorage.getItem('heard')) localStorage.setItem('heard', '[7,12]'); });
   await page.goto('/#/tour/eins');
   await page.click('li[data-place="c"]');
   await playing(page);
@@ -72,7 +74,8 @@ test('Gehört ab 80 Prozent, auch in der anderen Tour sichtbar', async ({ page }
   await seekTo(page, 10); // 10 of 12 seconds
   await expect(page.locator('li[data-place="c"]')).toHaveClass(/heard/);
   await expect(page.locator('li[data-place="c"] .state')).toHaveText('gehört');
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('heard')))).toEqual(['c']);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('busguide:heard')))).toEqual(['c']);
+  expect(await page.evaluate(() => localStorage.getItem('heard'))).toBe('[7,12]'); // not ours, not touched
   await page.goto('/#/tour/zwei');
   await expect(page.locator('li[data-place="c"]')).toHaveClass(/heard/);
   await expect(page.locator('li[data-place="b"]')).not.toHaveClass(/heard/);
